@@ -1,8 +1,9 @@
 #!/bin/bash
 # mka [target ...] [NAME=value ...], after lunch. Targets (default mapple: all of them, in this order):
-#   ipsw headers kernel shim loader adt payload installer bootimage userland manager audio gpu rootimage rootsparse zip
+#   ipsw headers kernel shim loader adt payload installer bootimage userland manager audio gpu rootdmg rootimage rootsparse zip
 # NAME=value:
 #   IPSW=path          your own copy of the pinned IPSW (else it is downloaded from Apple into out/ipsw/)
+#   ROOT_IPSW=path     your own copy of the iPadOS IPSW the root comes from (else fetched into out/dl/)
 #   ANDROID_BOOT=path  a backup of your phone's boot partition: bootimage chains the loader in front of it
 #   KERNEL=path        a kernel already built (skips the kernel build)
 #   TOUCH_FW=path      the phone's FW_NF_ILI7807S_*.bin into the payload (item ilifw); the zip's products otherwise
@@ -330,13 +331,44 @@ step_gpu() {
 	codesign -s - -f "$OUT/root/System/Library/Extensions/MappleMTLDriver.bundle" 2>/dev/null
 }
 
+# The iPadOS root's OS and cryptex images from the root IPSW (common.conf's root_ipsw_*). iPadOS 18 keeps the OS and
+# SystemOS images AEA-encrypted: blacktop's ipsw decrypts them (the key comes from Apple).
+step_rootdmg() {
+	local R=$OBJ/rootdmg ipsw f todo= names
+	ipsw=${ROOT_IPSW:-$(fetch root_ipsw)}
+	need "$ipsw" "ROOT_IPSW="
+	mkdir -p "$R"
+	names=$(python3 - "$ipsw" <<'EOF'
+import plistlib, sys, zipfile
+m = plistlib.loads(zipfile.ZipFile(sys.argv[1]).read('BuildManifest.plist'))
+ident = m['BuildIdentities'][0]['Manifest']
+print(ident['OS']['Info']['Path'], ident['Cryptex1,SystemOS']['Info']['Path'], ident['Cryptex1,AppOS']['Info']['Path'])
+EOF
+	)
+	echo "${names//.aea/}" > "$R/images"	# OS, SystemOS, AppOS
+	for f in $names; do
+		[ -f "$R/${f%.aea}" ] || todo="$todo $f"
+	done
+	[ -n "$todo" ] || return 0
+	for f in $todo; do
+		[ -f "$R/$f" ] || unzip -q -o "$ipsw" "$f" -d "$R"
+		case $f in *.aea)
+			command -v ipsw >/dev/null || { echo "mka: needs blacktop's ipsw to decrypt $f: brew install blacktop/tap/ipsw" >&2; exit 1; }
+			say "decrypting $f (ipsw fetches the key from Apple)"
+			ipsw fw aea "$R/$f" -o "$R"
+			rm -f "$R/$f" ;;
+		esac
+	done
+}
+
 # The root image needs sudo (owners kept, the image mounted): printed when system.img is missing or older than
 # anything staged, and the build stops there.
 step_rootimage() {
-	local img=$OUT/system.img
+	local img=$OUT/system.img o sy a
+	read -r o sy a < "$OBJ/rootdmg/images" 2>/dev/null || { echo "mka: no root images: mka rootdmg" >&2; exit 1; }
 	if [ ! -f "$img" ] || [ -n "$(find "$OUT/root" -newer "$img" -print -quit)" ]; then
 		echo "mka: the root image needs sudo. Run, then mka again:"
-		echo "  rm -f $img; sudo $BM/tools/mkiosroot-macos.sh $IPSW_FILE $img $(conf root_size "$DEV/device.conf") $TARGET_DEVICE $OUT/root"
+		echo "  rm -f $img; sudo OS_DMG=$OBJ/rootdmg/$o SYS_DMG=$OBJ/rootdmg/$sy APP_DMG=$OBJ/rootdmg/$a $BM/tools/mkiosroot-macos.sh ${ROOT_IPSW:-$(fetch root_ipsw)} $img $(conf root_size "$DEV/device.conf") $TARGET_DEVICE $OUT/root"
 		exit 2
 	fi
 }
@@ -384,8 +416,8 @@ sys.exit(open(sys.argv[2]).read().split("\n")[2] != "blocks %d" % struct.unpack(
 
 for t in $targets; do
 	case $t in
-	mapple) set -- ipsw headers kernel shim loader adt payload installer bootimage userland manager audio gpu rootimage rootsparse zip ;;
-	ipsw|headers|kernel|shim|loader|adt|payload|installer|bootimage|userland|manager|audio|gpu|rootimage|rootsparse|zip) set -- "$t" ;;
+	mapple) set -- ipsw headers kernel shim loader adt payload installer bootimage userland manager audio gpu rootdmg rootimage rootsparse zip ;;
+	ipsw|headers|kernel|shim|loader|adt|payload|installer|bootimage|userland|manager|audio|gpu|rootdmg|rootimage|rootsparse|zip) set -- "$t" ;;
 	*) echo "mka: no target $t" >&2; exit 1 ;;
 	esac
 	for s in "$@"; do say "$s"; "step_$s"; done
