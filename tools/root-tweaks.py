@@ -272,11 +272,11 @@ def light_ui(root):
 
 
 def event_timing(root):
-    # UIKit looks the profiles up by the ADT's target (D22, the iPhone X presentation); an iPadOS root ships only its
-    # iPads' (J171, J172). Without D22.Default.plist SpringBoard shows "Misconfigured Device" at every boot.
+    # UIKit looks the profiles up by the ADT's target (D321, the iPhone XS presentation); an iPadOS root ships only
+    # its iPads' (J171, J172). Without D321.Default.plist SpringBoard shows "Misconfigured Device" at every boot.
     d = os.path.join(root, 'System/Library/EventTimingProfiles')
     for kind in ('Default', 'Touch'):
-        dst = os.path.join(d, 'D22.%s.plist' % kind)
+        dst = os.path.join(d, 'D321.%s.plist' % kind)
         src = sorted(glob.glob(os.path.join(d, 'J*.%s.plist' % kind)))
         if os.path.exists(dst) or not src:
             continue

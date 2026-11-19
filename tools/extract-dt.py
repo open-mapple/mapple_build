@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
-"""Extract the iPhone X (D22AP) device tree from a local IPSW for mkadt.py's /product.
+"""Decode a device tree IM4P (an IPSW's Firmware/all_flash/DeviceTree.*.im4p) for mkadt.py.
 
-  extract-dt.py IPSW [OUT]     (OUT default research/ipsw-x/d22ap.adt)
+  extract-dt.py IM4P OUT
 
-The IM4P payload is LZFSE-compressed ("bvx2"); macOS libcompression decodes it,
-so neither `ipsw` nor remotezip is needed.
+The payload is LZFSE-compressed ("bvx2"); macOS libcompression decodes it, so `ipsw` isn't needed.
 """
 import ctypes
 import os
 import sys
-import zipfile
 
-MEMBER = 'Firmware/all_flash/DeviceTree.d22ap.im4p'
 COMPRESSION_LZFSE = 0x801
 
 
@@ -54,11 +51,10 @@ def lzfse_decode(data):
 
 
 def main():
-    if len(sys.argv) not in (2, 3):
+    if len(sys.argv) != 3:
         sys.exit(__doc__)
-    here = os.path.dirname(os.path.abspath(__file__))
-    out = sys.argv[2] if len(sys.argv) == 3 else os.path.join(here, '../research/ipsw-x/d22ap.adt')
-    payload = im4p_payload(zipfile.ZipFile(sys.argv[1]).read(MEMBER))
+    out = sys.argv[2]
+    payload = im4p_payload(open(sys.argv[1], 'rb').read())
     adt = lzfse_decode(payload) if payload[:4] == b'bvx2' else payload
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     open(out, 'wb').write(adt)

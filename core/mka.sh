@@ -1,9 +1,8 @@
 #!/bin/bash
 # mka [target ...] [NAME=value ...], after lunch. Targets (default mapple: all of them, in this order):
-#   ipsw headers kernel shim loader adt payload installer bootimage userland manager audio gpu rootdmg rootimage rootsparse zip
+#   headers kernel shim loader adt payload installer bootimage userland manager audio gpu rootdmg rootimage rootsparse zip
 #   (mapple: all but manager, audio and gpu, whose iOS 16 builds don't belong on the iPadOS root yet)
 # NAME=value:
-#   IPSW=path          your own copy of the pinned IPSW (else it is downloaded from Apple into out/ipsw/)
 #   ROOT_IPSW=path     your own copy of the iPadOS IPSW the root comes from (else fetched into out/dl/)
 #   ANDROID_BOOT=path  a backup of your phone's boot partition: bootimage chains the loader in front of it
 #   KERNEL=path        a kernel already built (skips the kernel build)
@@ -81,33 +80,20 @@ X15=$XCODE15_DEVELOPER_DIR
 X16=$XCODE16_DEVELOPER_DIR
 [ "$(DEVELOPER_DIR=$X16 xcrun --find iig 2>/dev/null)" = "$X16/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig" ] ||
 	{ echo "mka: needs Xcode 16.2 (beside your usual Xcode is fine): XCODE16_DEVELOPER_DIR=/path/to/Xcode-16.2.app/Contents/Developer" >&2; exit 1; }
-IPSW_FILE=${IPSW:-$TOP/out/ipsw/$(basename "$(conf ipsw_url "$COMMON_CONF")")}
 
-step_ipsw() {
-	local url size sum stamp
-	url=$(conf ipsw_url "$COMMON_CONF") size=$(conf ipsw_size "$COMMON_CONF") sum=$(conf ipsw_sha256 "$COMMON_CONF")
-	if [ ! -f "$IPSW_FILE" ]; then
-		[ -z "${IPSW:-}" ] || { echo "mka: no $IPSW" >&2; exit 1; }
-		echo "Downloading iOS $(conf ios_version "$COMMON_CONF") ($(conf ios_build "$COMMON_CONF")) for the iPhone X from" \
-			"Apple's servers; running mka is your consent to that download."
-		mkdir -p "$(dirname "$IPSW_FILE")"
-		curl -fL -C - -o "$IPSW_FILE.part" "$url"
-		mv "$IPSW_FILE.part" "$IPSW_FILE"
-	fi
-	# the hash is checked once per file (its size and mtime remembered), not at every build
-	stamp=$OBJ/ipsw.ok
-	[ "$(cat "$stamp" 2>/dev/null)" = "$(stat -f '%z %m' "$IPSW_FILE") $IPSW_FILE" ] && return
-	say "checking $IPSW_FILE"
-	[ "$(stat -f %z "$IPSW_FILE")" = "$size" ] || { echo "mka: $IPSW_FILE is not $size bytes" >&2; exit 1; }
-	[ "$(shasum -a 256 "$IPSW_FILE" | cut -d' ' -f1)" = "$sum" ] || { echo "mka: $IPSW_FILE: SHA-256 is not $sum" >&2; exit 1; }
-	echo "$(stat -f '%z %m' "$IPSW_FILE") $IPSW_FILE" > "$stamp"
-}
-
-# The iPhone X's device tree, from your IPSW (never kept in a repository), and the loader's font.
+# The iPhone XS's device tree, range-fetched from its IPSW (never kept in a repository), and the loader's font.
 step_headers() {
-	local H=$OBJ/headers
+	local H=$OBJ/headers m f
+	m=$(conf dt_member "$COMMON_CONF")
+	f=$TOP/out/dl/dt/$m
+	if [ ! -f "$f" ]; then
+		echo "Fetching the iPhone XS's device tree from Apple's servers; running mka is your consent to that download."
+		python3 "$BM/tools/remotezip.py" "$(conf dt_ipsw_url "$COMMON_CONF")" "$m" "$TOP/out/dl/dt" >/dev/null
+	fi
+	[ "$(shasum -a 256 "$f" | cut -d' ' -f1)" = "$(conf dt_sha256 "$COMMON_CONF")" ] ||
+		{ echo "mka: $f does not match its pin" >&2; exit 1; }
 	mkdir -p "$H"
-	python3 "$BM/tools/extract-dt.py" "$IPSW_FILE" "$H/d22ap.adt" >/dev/null
+	python3 "$BM/tools/extract-dt.py" "$f" "$H/product.adt" >/dev/null
 	python3 "$BM/tools/mkfont8x16.py" "$BM/fonts/terminus/ter-u16b.bdf" > "$H/font8x16.h"
 }
 
@@ -204,7 +190,7 @@ step_adt() {
 	# device.conf's resize 1: the display resize on by default (the kernel reads /chosen; mp_fb_rsz overrides it)
 	[ "$(conf resize "$DEV/device.conf")" != 1 ] || resize=--resize
 	# shellcheck disable=SC2046
-	D22AP_ADT=$OBJ/headers/d22ap.adt python3 "$BM/tools/mkadt.py" "$OUT/$TARGET_DEVICE.adt" $(conf adt "$DEV/device.conf") $resize
+	PRODUCT_ADT=$OBJ/headers/product.adt python3 "$BM/tools/mkadt.py" "$OUT/$TARGET_DEVICE.adt" $(conf adt "$DEV/device.conf") $resize
 }
 
 step_payload() {
@@ -417,8 +403,8 @@ sys.exit(open(sys.argv[2]).read().split("\n")[2] != "blocks %d" % struct.unpack(
 
 for t in $targets; do
 	case $t in
-	mapple) set -- ipsw headers kernel shim loader adt payload installer bootimage userland rootdmg rootimage rootsparse zip ;;
-	ipsw|headers|kernel|shim|loader|adt|payload|installer|bootimage|userland|manager|audio|gpu|rootdmg|rootimage|rootsparse|zip) set -- "$t" ;;
+	mapple) set -- headers kernel shim loader adt payload installer bootimage userland rootdmg rootimage rootsparse zip ;;
+	headers|kernel|shim|loader|adt|payload|installer|bootimage|userland|manager|audio|gpu|rootdmg|rootimage|rootsparse|zip) set -- "$t" ;;
 	*) echo "mka: no target $t" >&2; exit 1 ;;
 	esac
 	for s in "$@"; do say "$s"; "step_$s"; done

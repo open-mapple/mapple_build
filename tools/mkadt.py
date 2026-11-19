@@ -39,7 +39,7 @@ VTIMER_INTID = 19
 QEMU_GICD, QEMU_GICR, QEMU_TIMEBASE = 0x08000000, 0x080a0000, 62500000
 QEMU_VTIMER_INTID = 27
 
-# --canvas=WxH: the display size IOMobileFramebuffer reads from /arm-io/disp0 (default the presented iPhone X
+# --canvas=WxH: the display size IOMobileFramebuffer reads from /arm-io/disp0 (default the presented iPhone XS
 # size 1125x2436; must match what AppleCLCD reports: 1080x2400 with boot-arg mp_fb_native=1).
 CANVAS = [1125, 2436]
 # --viva: Redmi Note 11 Pro 4G (MT6781). RAM is 0x40000000-0x1c0000000; every
@@ -67,17 +67,16 @@ MAPPLE_UFS, MAPPLE_UFS_SIZE = 0x11270000, 0x4000
 
 BOOT_MANIFEST_HASH = hashlib.sha384(b'sweet boot manifest').digest()
 
-# The iOS userland is the iPhone X (iPhone10,3 / D22AP) IPSW. MobileGestalt
+# The userland is presented as the iPhone XS (iPhone11,2 / D321AP). MobileGestalt
 # derives product type, device class, home-button-less UI, artwork etc. from
-# the root identity and /product of the real D22AP device tree. That tree is
-# an Apple artifact (kept out of git): extract it from the IPSW with
-#   tools/remotezip.py URL DeviceTree.d22ap.im4p DIR
-#   ipsw img4 im4p extract DIR/Firmware/all_flash/DeviceTree.d22ap.im4p -o d22ap.adt
-D22AP_ADT = os.environ.get('D22AP_ADT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../research/ipsw-x/d22ap.adt')
+# the root identity and /product of the real D321AP device tree. That tree is
+# an Apple artifact (kept out of git): mka's headers step fetches it by range
+# (tools/remotezip.py) and decodes it (tools/extract-dt.py).
+PRODUCT_ADT = os.environ.get('PRODUCT_ADT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '../research/ipsw-xs/d321ap.adt')
 
 
-def d22ap_product(path=D22AP_ADT):
-    """/product properties of the real D22AP tree, without the syscfg
+def real_product(path=PRODUCT_ADT):
+    """/product properties of the real D321AP tree, without the syscfg
     placeholders iBoot would fill in (flag bit set) and the node bookkeeping."""
     if not os.path.exists(path):
         print(f'warning: {path} missing, no /product node', file=sys.stderr)
@@ -528,7 +527,7 @@ def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, sp
         node('wdt', [ph(), ('no-pmu', u32(1))]),
         # Main display: IOMobileFramebuffer.framework counts /arm-io children
         # with this device_type and reads the canvas size from the node
-        # (the presented iPhone X size, see MappleFramebuffer.cpp);
+        # (the presented iPhone XS size, see MappleFramebuffer.cpp);
         # the kernel's AppleCLCD matches the compatible string.
         node('disp0', [
             ph(),
@@ -560,7 +559,7 @@ def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, sp
     defaults = node('defaults', [ph(), ('no-effaceable-storage', u32(1))])
 
     # MobileGestalt HomeButtonType = IODeviceTree:/buttons home-button-type
-    # (D22AP: 2, no Home button; absent = 0 = Home-button device).
+    # (D321AP: 2, no Home button; absent = 0 = Home-button device).
     buttons = node('buttons', [
         ph(),
         ('button-names', cstr('volup') + cstr('voldown') + cstr('hold')),
@@ -568,14 +567,19 @@ def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, sp
         ('opposed-power-vol-buttons', u32(1)),
     ])
 
-    product_props = d22ap_product()
+    product_props = real_product()
     if product_props and viva:
-        # The iPhone X is a P3 display: CoreAnimation would then compose in extended-range 10-bit formats
+        # The iPhone XS is a P3 display: CoreAnimation would then compose in extended-range 10-bit formats
         # (w30r/w40a). viva's panel is shown as 8-bit BGRA, so say sRGB (AppleCLCD also converts XR10).
         product_props = [(k, cstr('sRGB') if k == 'artwork-display-gamut' else v) for k, v in product_props]
     if product_props and spaced:
-        product_props = [(k, cstr('realme 8i') if k == 'product-name' else v) for k, v in product_props]
-    # --haptics (no hardware: for the audio plug-in alone), and --audio with it: /product/haptics as the iPhone X has it. MobileGestalt's DeviceSupportsClosedLoopHaptics comes from it,
+        # The XS's identity, this phone's capabilities: an arm64 (A10-class) userland, the Metal driver's APPLE3 family,
+        # no on-device Siri or Express cards, and the panel's corners (realme's software corner: 115 px, 38 pt at @3x).
+        caps = {'app-macho-architecture': cstr('arm64'), 'graphics-featureset-class': cstr('APPLE3'),
+                'graphics-featureset-fallbacks': cstr('APPLE3v1:APPLE2:APPLE1:GLES2,0'), 'display-corner-radius': u32(38, 1)}
+        off = ('supports-on-device-siri', 'nfc-express', 'low-power-express')
+        product_props = [(k, caps.get(k, v)) for k, v in product_props if k not in off]
+    # --haptics (no hardware: for the audio plug-in alone), and --audio with it: /product/haptics as the iPhone XS has it. MobileGestalt's DeviceSupportsClosedLoopHaptics comes from it,
     # and only then does iOS play its haptics as waveforms on the audio plug-in's "Actuator" (/dev/mapple-haptic).
     haptics = [node('haptics', [ph(), ('closed-loop', u32(1)), ('supports-3rd-party-haptics', u32(1))])] if audio or haptics else []
     # --torch: /product/camera's "flash" (any value: libMobileGestalt only asks whether it is there) makes camera-flash
@@ -593,15 +597,15 @@ def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, sp
     # dram-size we expose, so XNU maps it but never allocates into it.
     pram = node('pram', [ph(), ('reg', u64(panic_base) + u64(PANIC_LOG_SIZE))])
 
-    # Identity of the iPhone X whose userland runs here: compatible[0] is
-    # hw.model/hw.target (D22AP), model is hw.machine/hw.product
-    # (iPhone10,3). 'mapple,platform' stays for MapplePlatformExpert matching.
+    # The iPhone XS tree's root identity: compatible[0] is hw.model/hw.target
+    # (D321AP), model is hw.machine/hw.product (iPhone11,2).
+    # 'mapple,platform' stays for MapplePlatformExpert matching.
     return node('device-tree', [
         ph(),
-        ('compatible', cstr('D22AP') + cstr('iPhone10,3') + cstr('mapple,platform') + cstr('qcom,sm7150') + cstr('AppleARM')),
-        ('model', cstr('iPhone10,3')),
-        ('target-type', cstr('D22')),
-        ('target-sub-type', cstr('D22AP')),
+        ('compatible', cstr('D321AP') + cstr('iPhone11,2') + cstr('mapple,platform') + cstr('qcom,sm7150') + cstr('AppleARM')),
+        ('model', cstr('iPhone11,2')),
+        ('target-type', cstr('D321')),
+        ('target-sub-type', cstr('D321AP')),
         ('manufacturer', cstr('Apple Inc.')),
         ('#address-cells', u32(2)),
         ('#size-cells', u32(2)),
