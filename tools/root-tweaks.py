@@ -45,7 +45,7 @@ screen (image versions v8-v14 in NOTES.md):
 """
 import glob, os, plistlib, shutil, sys
 
-BUILD, VERSION = '20H392', '16.7.16'
+BUILD, VERSION = '20H392', '16.7.16'   # replaced from the root's SystemVersion.plist in main()
 MOBILE = 501
 
 
@@ -79,6 +79,9 @@ CAPTURE_SERVICES = ('com.apple.coremedia.flashlight', 'com.apple.coremedia.captu
 
 def launchd(root, bluetooth):
     path = os.path.join(root, 'System/Library/xpc/launchd.plist')
+    if not os.path.exists(path):
+        print('skip: launchd.plist missing')
+        return
     st = os.stat(path)
     plist = load(path)
     jobs = plist['LaunchDaemons']
@@ -90,7 +93,10 @@ def launchd(root, bluetooth):
     # no baseband; bluetoothd and fairplayd.H2 restart in a loop without Bluetooth and media support
     # lskdd: its daily activity never completes, launchd starts it again at once; wifip2pd: its sandbox check of the
     # caller fails, it exits and is asked again (no AWDL here): each about once a second
-    labels = ('com.apple.CommCenter', 'com.apple.fairplayd.H2', 'com.apple.lskdd', 'com.apple.wifip2pd') + \
+    # iOS 18: cryptexd traps in libimage4 (no Image4 environment) and is kept alive until it writes its init file,
+    # which it never does (no job waits on it); appprotectiond dies in its CoreData store at every start
+    labels = ('com.apple.CommCenter', 'com.apple.fairplayd.H2', 'com.apple.lskdd', 'com.apple.wifip2pd',
+              'com.apple.security.cryptexd', 'com.apple.appprotectiond') + \
         (() if bluetooth else ('com.apple.bluetoothd',))
     removed = [k for k, j in jobs.items() if j.get('Label') in labels]
     for k in removed:
@@ -120,6 +126,11 @@ def launchd(root, bluetooth):
     for path in tables if standin else ():
         st = os.stat(path)
         data = load(path)
+        try:
+            data['Version4']['Daemon']['Override']
+        except KeyError:
+            print('skip: jetsam table shape differs in', os.path.basename(path))
+            continue
         data['Version4']['Daemon']['Override']['org.openmapple.mapple-captured'] = {
             'JetsamPriority': 140, 'ActiveSoftMemoryLimit': 200, 'InactiveHardMemoryLimit': 200}
         save(path, data, st.st_uid, st.st_gid, st.st_mode & 0o7777)
@@ -152,7 +163,7 @@ def find_container(root, kind, identifier):
 def activation(root):
     c = find_container(root, 'Data/System', 'com.apple.mobileactivationd')
     if c is None:
-        print('warning: no mobileactivationd system container in the image; skipped data ark')
+        print('skip: no mobileactivationd system container in the image (data ark)')
         return
     d = os.path.join(c, 'Library/internal')
     os.makedirs(d, exist_ok=True)
@@ -167,6 +178,11 @@ def activation(root):
 
 
 def audio(root, plugin):
+    top = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')
+    if plugin and not os.path.isdir(os.path.join(root, 'System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver')) and \
+            not os.path.isdir(os.path.join(top, 'mapple/userland/audio/out/MappleAudio.driver')):
+        print('skip: no MappleAudio.driver built for this root; audio left as shipped')
+        return
     src = os.path.join(root, 'Library/Audio/Plug-Ins/HAL/VirtualAudio.plugin')
     dst_dir = os.path.join(root, 'Library/Audio/Plug-Ins/HAL.disabled')
     if plugin:
@@ -196,6 +212,9 @@ def audio(root, plugin):
     for conf in glob.glob(os.path.join(root, 'System/Library/Frameworks/MediaToolbox.framework/*/SubServerConfiguration.plist')):
         st = os.stat(conf)
         data = load(conf)
+        if 'StartRecorderServer' not in data:
+            print('skip: no StartRecorderServer key in', os.path.relpath(conf, root))
+            continue
         data['StartRecorderServer'] = False
         save(conf, data, st.st_uid, st.st_gid, st.st_mode & 0o7777, plistlib.FMT_XML)
         print('StartRecorderServer off', os.path.relpath(conf, root))
@@ -210,6 +229,9 @@ def migration(root):
         save(path, data, MOBILE, MOBILE, 0o600)
     src = os.path.join(root, 'System/Library/DataClassMigrators')
     dst = src + '.disabled'
+    if not os.path.isdir(src):
+        print('skip: no DataClassMigrators')
+        return
     moved = [m for m in sorted(os.listdir(src)) if m != 'SystemAppMigrator.migrator']
     if moved:
         if not os.path.isdir(dst):
@@ -249,16 +271,37 @@ def light_ui(root):
         'AXSDidResetD22Preferences': True})
 
 
+def event_timing(root):
+    # UIKit looks the profiles up by the ADT's target (D22, the iPhone X presentation); an iPadOS root ships only its
+    # iPads' (J171, J172). Without D22.Default.plist SpringBoard shows "Misconfigured Device" at every boot.
+    d = os.path.join(root, 'System/Library/EventTimingProfiles')
+    for kind in ('Default', 'Touch'):
+        dst = os.path.join(d, 'D22.%s.plist' % kind)
+        src = sorted(glob.glob(os.path.join(d, 'J*.%s.plist' % kind)))
+        if os.path.exists(dst) or not src:
+            continue
+        shutil.copy2(src[0], dst)
+        print('event timing: %s as %s' % (os.path.basename(src[0]), os.path.basename(dst)))
+
+
 def main():
     if len(sys.argv) not in (2, 3) or not os.path.isdir(os.path.join(sys.argv[1], 'System/Library/xpc')):
         sys.exit(__doc__)
     root = sys.argv[1]
+    global BUILD, VERSION
+    try:
+        sv = load(os.path.join(root, 'System/Library/CoreServices/SystemVersion.plist'))
+        BUILD, VERSION = sv['ProductBuildVersion'], sv['ProductVersion']
+    except (OSError, KeyError):
+        pass
+    print('root', VERSION, BUILD)
     conf = device_conf(sys.argv[2]) if len(sys.argv) == 3 else {}
     launchd(root, conf.get('bluetooth') == '1')
     containers(root)
     activation(root)
     audio(root, conf.get('audio') == '1')
     migration(root)
+    event_timing(root)
     merge_pref(root, 'com.apple.springboard', {
         'BKNoWatchdogs': True,
         'FBLaunchWatchdogExceptions': {'com.apple.purplebuddy': 100.0},
