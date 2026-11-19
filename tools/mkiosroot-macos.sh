@@ -1,3 +1,4 @@
+python3 "$here/root-tweaks.py" "$work/root" $device
 #!/bin/bash
 # macOS port of tools/mkiosroot.sh: build the iOS root image for viva's
 # userdata partition straight from the IPSW, with macOS's own APFS and HFS+.
