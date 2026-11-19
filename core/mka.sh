@@ -8,6 +8,8 @@
 #   TOUCH_FW=path      the phone's FW_NF_ILI7807S_*.bin into the payload (item ilifw); the zip's products otherwise
 #                      read it from the tail area, where the zip puts it; the development layout takes fw-touch/'s
 #   XCODE15_DEVELOPER_DIR=path  Xcode 15.4's Developer directory, if Spotlight can't find it
+#   XCODE16_DEVELOPER_DIR=path  Xcode 16.2's, which builds the kernel
+#   KDKROOT=path       the kernel development kit (default /Library/Developer/KDKs/KDK_15.3_24D60.kdk)
 # Steps that need sudo print the command and stop; run it, then mka again.
 set -euo pipefail
 : "${MAPPLE_TOP:?. build/envsetup.sh first}" "${TARGET_DEVICE:?lunch first}"
@@ -67,12 +69,16 @@ fetch() {
 }
 
 SOC=$(conf soc "$DEV/device.conf")
-# Xcode 15.4 builds the kernel (its iig) and the phone's programs (its iOS 17.5 SDK), as the runs so far were built;
-# the loader, the shim and Mesa's host tools use the usual Xcode. xcode-select is left alone.
+# Xcode 16.2 builds the kernel (its iig); Xcode 15.4 builds the phone's programs (its iOS 17.5 SDK); the loader, the
+# shim and Mesa's host tools use the usual Xcode. xcode-select is left alone.
 [ -n "${XCODE15_DEVELOPER_DIR:-}" ] || XCODE15_DEVELOPER_DIR=$(mdfind 'kMDItemCFBundleIdentifier == "com.apple.dt.Xcode" && kMDItemVersion == "15.4"' | head -1)/Contents/Developer
 X15=$XCODE15_DEVELOPER_DIR
 [ "$(DEVELOPER_DIR=$X15 xcrun --find iig 2>/dev/null)" = "$X15/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig" ] ||
 	{ echo "mka: needs Xcode 15.4 (beside your usual Xcode is fine): XCODE15_DEVELOPER_DIR=/path/to/Xcode-15.4.app/Contents/Developer" >&2; exit 1; }
+[ -n "${XCODE16_DEVELOPER_DIR:-}" ] || XCODE16_DEVELOPER_DIR=$(mdfind 'kMDItemCFBundleIdentifier == "com.apple.dt.Xcode" && kMDItemVersion == "16.2"' | head -1)/Contents/Developer
+X16=$XCODE16_DEVELOPER_DIR
+[ "$(DEVELOPER_DIR=$X16 xcrun --find iig 2>/dev/null)" = "$X16/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig" ] ||
+	{ echo "mka: needs Xcode 16.2 (beside your usual Xcode is fine): XCODE16_DEVELOPER_DIR=/path/to/Xcode-16.2.app/Contents/Developer" >&2; exit 1; }
 IPSW_FILE=${IPSW:-$TOP/out/ipsw/$(basename "$(conf ipsw_url "$COMMON_CONF")")}
 
 step_ipsw() {
@@ -103,8 +109,9 @@ step_headers() {
 	python3 "$BM/tools/mkfont8x16.py" "$BM/fonts/terminus/ter-u16b.bdf" > "$H/font8x16.h"
 }
 
-# smoke-kernel.sh's build: darwin-xnu-build at its pinned commit, KDK 13.5; the tree is
-# kernel/mediatek/common with the SoC's iokit/ and osfmk/ laid over it. Built again only when the sources change.
+# xnu-11215.81.4 by darwin-xnu-build at its pinned commit, KDK 15.3: kernel/mapple with kernel/mediatek/common and then
+# the SoC's tree laid over it, each overlay's *.board files appended to the files they are named after. Built again
+# only when the sources change.
 step_kernel() {
 	local K=$OBJ/kernel D kc stamp k
 	mkdir -p "$K"
@@ -115,13 +122,13 @@ step_kernel() {
 		return
 	fi
 	kc=DEVELOPMENT; [ "$TARGET_BUILD_VARIANT" = user ] && kc=RELEASE
-	stamp=$( { echo "$kc builder=openmapple prefix=/openmapple"; for t in common "$SOC"; do (cd "$TOP/kernel/mediatek/$t" &&
-		git ls-files -z -c -o --exclude-standard | xargs -0 shasum); done; } | shasum | cut -d' ' -f1)
+	stamp=$( { echo "$kc builder=openmapple prefix=/openmapple"; for t in mapple mediatek/common "mediatek/$SOC"; do (cd "$TOP/kernel/$t" &&
+		git ls-files -z -c | xargs -0 shasum); done; } | shasum | cut -d' ' -f1)
 	[ -f "$OUT/kernel" ] && [ "$(cat "$K/stamp" 2>/dev/null)" = "$stamp" ] && { say "kernel: sources unchanged"; return; }
 	(
-	export DEVELOPER_DIR=$X15
-	export KDKROOT=${KDKROOT:-/Library/Developer/KDKs/KDK_13.5_22G74.kdk}
-	[ -d "$KDKROOT" ] || { echo "mka: no $KDKROOT (KDK 13.5, build 22G74, from developer.apple.com)" >&2; exit 1; }
+	export DEVELOPER_DIR=$X16
+	export KDKROOT=${KDKROOT:-/Library/Developer/KDKs/KDK_15.3_24D60.kdk}
+	[ -d "$KDKROOT" ] || { echo "mka: no $KDKROOT (KDK 15.3, build 24D60, from developer.apple.com)" >&2; exit 1; }
 	D=$K/dxb
 	if [ ! -d "$D" ]; then
 		git init -q "$D"
@@ -136,8 +143,14 @@ step_kernel() {
 	for t in gum xcodes; do printf '#!/bin/sh\nexit 0\n' > "$K/bin/$t"; chmod +x "$K/bin/$t"; done
 	export PATH="$K/bin:$PATH"
 	rm -rf "$D/xnu"; mkdir -p "$D/xnu"
-	(cd "$TOP/kernel/mediatek/common" && git ls-files -z -c -o --exclude-standard | rsync -a -0 --files-from=- ./ "$D/xnu/")
-	(cd "$TOP/kernel/mediatek/$SOC" && git ls-files -z -c -o --exclude-standard iokit osfmk | rsync -a -0 --files-from=- ./ "$D/xnu/")
+	(cd "$TOP/kernel/mapple" && git ls-files -z -c | rsync -a -0 --files-from=- ./ "$D/xnu/")
+	for o in mediatek/common "mediatek/$SOC"; do
+		(cd "$TOP/kernel/$o" && git ls-files -z -c | rsync -a -0 --files-from=- ./ "$D/xnu/")
+		# board fragments: appended to the file they are named after
+		(cd "$TOP/kernel/$o" && git ls-files '*.board') | while read -r f; do
+			cat "$D/xnu/$f" >> "$D/xnu/${f%.board}"; rm "$D/xnu/$f"
+		done
+	done
 	# Nothing of this Mac in the kernel: a neutral builder in the version string iOS shows (newvers.pl asks whoami),
 	# and the build directory mapped away from the __FILE__ strings of asserts and panics. Objects built with other
 	# flags are thrown away first.
@@ -152,7 +165,7 @@ step_kernel() {
 	kl=$(echo "$kc" | tr A-Z a-z)
 	rm -f "$D"/build/xnu.obj/kernel.$kl.*     # build.sh skips the kernel when one is there
 	say "kernel ($kc), log in $K/build.log"
-	(cd "$D" && MACOS_VERSION=13.5 KERNEL_CONFIG=$kc MACHINE_CONFIG=$(echo "$SOC" | tr a-z A-Z) ARCH_CONFIG=ARM64 \
+	(cd "$D" && MACOS_VERSION=15.3 KERNEL_CONFIG=$kc MACHINE_CONFIG=$(echo "$SOC" | tr a-z A-Z) ARCH_CONFIG=ARM64 \
 		bash build.sh > "$K/build.log" 2>&1) || { grep -E 'error:' "$K/build.log" | head; exit 1; }
 	k=$(ls "$D"/build/xnu.obj/kernel.$kl.* 2>/dev/null | grep -v -E '\.(dSYM|unstripped)$' | head -1)
 	[ -n "$k" ] || { echo "mka: no kernel built: see $K/build.log" >&2; exit 1; }
