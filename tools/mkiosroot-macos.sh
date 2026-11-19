@@ -1,4 +1,3 @@
-python3 "$here/root-tweaks.py" "$work/root" $device
 #!/bin/bash
 # macOS port of tools/mkiosroot.sh: build the iOS root image for viva's
 # userdata partition straight from the IPSW, with macOS's own APFS and HFS+.
@@ -139,10 +138,19 @@ chown 0:0 "$kb"
 chmod 0600 "$kb"
 
 [[ -z $extra ]] || "$RSYNC" -a --chown=0:0 "$extra/" "$work/root/"
+python3 "$here/root-tweaks.py" "$work/root" $device
 if [[ -x $work/root/usr/libexec/mappled ]]; then
 	p=$work/root/System/Library/xpc/launchd.plist
 	python3 "$here/../../../mapple/userland/tools/launchd-add.py" "$p" "$p" /usr/libexec/mappled
 fi
+
+# root-tweaks.py's work is on the volume: the presented target's event timing profiles, appprotectiond's job gone.
+[[ -f $work/root/System/Library/EventTimingProfiles/D321.Default.plist ]] ||
+	{ echo "error: root-tweaks.py not applied: no D321.Default.plist" >&2; exit 1; }
+python3 -c 'import plistlib, sys
+jobs = plistlib.load(open(sys.argv[1], "rb"))["LaunchDaemons"].values()
+sys.exit(any(j.get("Label") == "com.apple.appprotectiond" for j in jobs))' "$work/root/System/Library/xpc/launchd.plist" ||
+	{ echo "error: root-tweaks.py not applied: appprotectiond still in launchd.plist" >&2; exit 1; }
 
 # Nothing on the volume may still be HFS-compressed.
 left=$(find "$work/root" -flags +compressed -print -quit 2>/dev/null || true)
