@@ -298,6 +298,17 @@ def boot_logo(root):
                 print('boot logo: %s as %s' % (os.path.basename(src), os.path.basename(dst)))
 
 
+def wallpapers(root):
+    # The wallpaper gallery reads Wallpapers~<idiom>.plist and DefaultWallpapers~<idiom>.plist; an iPadOS root has
+    # only ~ipad, so on an iPhone presentation the gallery is empty and Add New says the limit is reached.
+    d = os.path.join(root, 'Library/Wallpaper')
+    for name in ('Wallpapers', 'DefaultWallpapers'):
+        src, dst = os.path.join(d, name + '~ipad.plist'), os.path.join(d, name + '~iphone.plist')
+        if os.path.exists(src) and not os.path.exists(dst):
+            shutil.copy2(src, dst)
+            print('wallpaper: %s as %s' % (os.path.basename(src), os.path.basename(dst)))
+
+
 def main():
     if len(sys.argv) not in (2, 3) or not os.path.isdir(os.path.join(sys.argv[1], 'System/Library/xpc')):
         sys.exit(__doc__)
@@ -317,6 +328,7 @@ def main():
     migration(root)
     event_timing(root)
     boot_logo(root)
+    wallpapers(root)
     merge_pref(root, 'com.apple.springboard', {
         'BKNoWatchdogs': True,
         'FBLaunchWatchdogExceptions': {'com.apple.purplebuddy': 100.0},
