@@ -39,8 +39,11 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# OS, SystemOS and AppOS images named by the BuildManifest (first identity).
-read -r os_dmg sys_dmg app_dmg < <(python3 - "$ipsw" <<'EOF'
+# OS, SystemOS and AppOS images: OS_DMG, SYS_DMG, APP_DMG (used in place), else extracted from the IPSW.
+if [[ -n ${OS_DMG:-} && -n ${SYS_DMG:-} && -n ${APP_DMG:-} ]]; then
+	os_img=$OS_DMG sys_img=$SYS_DMG app_img=$APP_DMG
+else
+	read -r os_dmg sys_dmg app_dmg < <(python3 - "$ipsw" <<'EOF'
 import plistlib, sys, zipfile
 z = zipfile.ZipFile(sys.argv[1])
 m = plistlib.loads(z.read('BuildManifest.plist'))
@@ -49,17 +52,19 @@ print(ident['OS']['Info']['Path'], ident['Cryptex1,SystemOS']['Info']['Path'],
       ident['Cryptex1,AppOS']['Info']['Path'])
 EOF
 )
-echo "OS $os_dmg, SystemOS $sys_dmg, AppOS $app_dmg"
-for f in "$os_dmg" "$sys_dmg" "$app_dmg"; do
-	echo "extracting $f"
-	unzip -q -o "$ipsw" "$f" -d "$work"
-done
+	echo "OS $os_dmg, SystemOS $sys_dmg, AppOS $app_dmg"
+	for f in "$os_dmg" "$sys_dmg" "$app_dmg"; do
+		echo "extracting $f"
+		unzip -q -o "$ipsw" "$f" -d "$work"
+	done
+	os_img=$work/$os_dmg sys_img=$work/$sys_dmg app_img=$work/$app_dmg
+fi
 
-# Attach read-only at a fixed mount point; cryptexes are raw APFS (no UDIF).
-attach() {	# image mountpoint [raw]
+# Attach read-only at a fixed mount point. Raw APFS (NXSB at offset 32) needs the CRawDiskImage class, UDIF does not.
+attach() {	# image mountpoint
 	mkdir -p "$2"
 	local dev
-	if [[ ${3:-} == raw ]]; then
+	if [[ $(dd if="$1" bs=1 skip=32 count=4 2>/dev/null) == NXSB ]]; then
 		dev=$(hdiutil attach -nobrowse -readonly -noverify -owners on \
 			-imagekey diskimage-class=CRawDiskImage -mountpoint "$2" "$1" | awk 'NR==1{print $1}')
 	else
@@ -68,9 +73,9 @@ attach() {	# image mountpoint [raw]
 	fi
 	attached+=("$dev")
 }
-attach "$work/$os_dmg" "$work/os"
-attach "$work/$sys_dmg" "$work/sysos" raw
-attach "$work/$app_dmg" "$work/appos" raw
+attach "$os_img" "$work/os"
+attach "$sys_img" "$work/sysos"
+attach "$app_img" "$work/appos"
 
 # Blank sparse raw image -> HFS+ (case-sensitive, journaled), mounted with owners.
 mkfile -n "$size" "$out"
@@ -133,7 +138,6 @@ chown 0:0 "$kb"
 chmod 0600 "$kb"
 
 [[ -z $extra ]] || "$RSYNC" -a --chown=0:0 "$extra/" "$work/root/"
-python3 "$here/root-tweaks.py" "$work/root" $device
 if [[ -x $work/root/usr/libexec/mappled ]]; then
 	p=$work/root/System/Library/xpc/launchd.plist
 	python3 "$here/../../../mapple/userland/tools/launchd-add.py" "$p" "$p" /usr/libexec/mappled
