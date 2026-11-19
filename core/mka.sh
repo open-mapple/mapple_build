@@ -318,10 +318,42 @@ step_gpu() {
 	codesign -s - -f "$OUT/root/System/Library/Extensions/MappleMTLDriver.bundle" 2>/dev/null
 }
 
+# The iPhone keyboard layouts, which an iPadOS root lacks: TextInputUI's KBLayouts_iPhone.dat from the iPhone XS
+# IPSW's OS image (that one member fetched by range, decrypted, the file kept in out/dl and both images deleted at
+# once), staged for the root.
+kblayouts() {
+	local d=$TOP/out/dl/kblayouts f=KBLayouts_iPhone.dat m t key= ok=1
+	local sum; sum=$(conf kblayouts_sha256 "$COMMON_CONF")
+	if [ "$(shasum -a 256 "$d/$f" 2>/dev/null | cut -d' ' -f1)" != "$sum" ]; then
+		m=$(conf kblayouts_os_member "$COMMON_CONF")
+		command -v ipsw >/dev/null || { echo "mka: needs blacktop's ipsw to decrypt $m: brew install blacktop/tap/ipsw" >&2; exit 1; }
+		echo "Fetching the iPhone XS's OS image (6.7 GB, for its keyboard layouts) from Apple's servers; running mka is" \
+			"your consent to that download."
+		rm -rf "$d"; mkdir -p "$d"
+		python3 "$BM/tools/remotezip.py" "$(conf dt_ipsw_url "$COMMON_CONF")" "$m" "$d" >/dev/null
+		rm -rf "$d/Firmware"	# the member's .mtree, .root_hash and .trustcache match the name too
+		say "decrypting $m (ipsw fetches the key from Apple)"
+		ipsw fw aea "$d/$m" -o "$d"
+		rm -f "$d/$m"
+		[ "$(dd if="$d/${m%.aea}" bs=1 skip=32 count=4 2>/dev/null)" != NXSB ] || key="-imagekey diskimage-class=CRawDiskImage"
+		t=$(mktemp -d)
+		hdiutil attach -readonly -nobrowse -noverify -mountpoint "$t" $key "$d/${m%.aea}" >/dev/null
+		cp "$t/System/Library/PrivateFrameworks/TextInputUI.framework/$f" "$d/$f" || ok=
+		hdiutil detach -quiet "$t"
+		rm -f "$d/${m%.aea}"
+		rmdir "$t"
+		[ -n "$ok" ] && [ "$(shasum -a 256 "$d/$f" | cut -d' ' -f1)" = "$sum" ] ||
+			{ echo "mka: $d/$f missing or not its pin" >&2; exit 1; }
+	fi
+	install -d "$OUT/root/System/Library/PrivateFrameworks/TextInputUI.framework"
+	install -m 644 "$d/$f" "$OUT/root/System/Library/PrivateFrameworks/TextInputUI.framework/"
+}
+
 # The iPadOS root's OS and cryptex images from the root IPSW (common.conf's root_ipsw_*). iPadOS 18 keeps the OS and
 # SystemOS images AEA-encrypted: blacktop's ipsw decrypts them (the key comes from Apple).
 step_rootdmg() {
 	local R=$OBJ/rootdmg ipsw f todo= names
+	kblayouts
 	ipsw=${ROOT_IPSW:-$(fetch root_ipsw)}
 	need "$ipsw" "ROOT_IPSW="
 	mkdir -p "$R"
