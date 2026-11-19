@@ -1,6 +1,7 @@
 #!/bin/bash
 # mka [target ...] [NAME=value ...], after lunch. Targets (default mapple: all of them, in this order):
 #   ipsw headers kernel shim loader adt payload installer bootimage userland manager audio gpu rootdmg rootimage rootsparse zip
+#   (mapple: all but manager, audio and gpu, whose iOS 16 builds don't belong on the iPadOS root yet)
 # NAME=value:
 #   IPSW=path          your own copy of the pinned IPSW (else it is downloaded from Apple into out/ipsw/)
 #   ROOT_IPSW=path     your own copy of the iPadOS IPSW the root comes from (else fetched into out/dl/)
@@ -402,7 +403,7 @@ sys.exit(open(sys.argv[2]).read().split("\n")[2] != "blocks %d" % struct.unpack(
 		set -- "$@" split_size
 	fi
 	(cd "$Z" && shasum -a 256 "$@" > SHA256SUMS)
-	f=$P/mapple-$(conf ios_build "$COMMON_CONF")-$(date +%Y%m%d)-${TARGET_PRODUCT#mapple_}
+	f=$P/mapple-$(conf root_build "$COMMON_CONF")-$(date +%Y%m%d)-${TARGET_PRODUCT#mapple_}
 	rm -f "$P"/mapple-*-"${TARGET_PRODUCT#mapple_}"-*.zip
 	(cd "$Z" && zip -q -X -r "$f-PERSONAL.zip" META-INF "$@" SHA256SUMS)
 	say "$f-PERSONAL.zip"
@@ -416,7 +417,7 @@ sys.exit(open(sys.argv[2]).read().split("\n")[2] != "blocks %d" % struct.unpack(
 
 for t in $targets; do
 	case $t in
-	mapple) set -- ipsw headers kernel shim loader adt payload installer bootimage userland manager audio gpu rootdmg rootimage rootsparse zip ;;
+	mapple) set -- ipsw headers kernel shim loader adt payload installer bootimage userland rootdmg rootimage rootsparse zip ;;
 	ipsw|headers|kernel|shim|loader|adt|payload|installer|bootimage|userland|manager|audio|gpu|rootdmg|rootimage|rootsparse|zip) set -- "$t" ;;
 	*) echo "mka: no target $t" >&2; exit 1 ;;
 	esac
