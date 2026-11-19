@@ -284,6 +284,20 @@ def event_timing(root):
         print('event timing: %s as %s' % (os.path.basename(src[0]), os.path.basename(dst)))
 
 
+def boot_logo(root):
+    # ProgressUI asks UIKit for "apple-logo" and "apple-logo-black"; an iPadOS root has them only as ~ipad, which an
+    # iPhone presentation never matches, so the boot and migration screens show the bar alone. The iPad art under the
+    # iPhone names (a copy inside the image).
+    d = os.path.join(root, 'System/Library/PrivateFrameworks/ProgressUI.framework')
+    for name in ('apple-logo', 'apple-logo-black'):
+        src = os.path.join(d, '%s@2x~ipad.png' % name)
+        for scale in (2, 3):
+            dst = os.path.join(d, '%s@%dx~iphone.png' % (name, scale))
+            if os.path.exists(src) and not os.path.exists(dst):
+                shutil.copy2(src, dst)
+                print('boot logo: %s as %s' % (os.path.basename(src), os.path.basename(dst)))
+
+
 def main():
     if len(sys.argv) not in (2, 3) or not os.path.isdir(os.path.join(sys.argv[1], 'System/Library/xpc')):
         sys.exit(__doc__)
@@ -302,6 +316,7 @@ def main():
     audio(root, conf.get('audio') == '1')
     migration(root)
     event_timing(root)
+    boot_logo(root)
     merge_pref(root, 'com.apple.springboard', {
         'BKNoWatchdogs': True,
         'FBLaunchWatchdogExceptions': {'com.apple.purplebuddy': 100.0},
