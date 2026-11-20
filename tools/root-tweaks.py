@@ -299,10 +299,10 @@ def boot_logo(root):
 
 
 def wallpapers(root):
-    # The wallpaper gallery reads Wallpapers~<idiom>.plist and DefaultWallpapers~<idiom>.plist; an iPadOS root has
-    # only ~ipad, so on an iPhone presentation the gallery is empty and Add New says the limit is reached.
+    # WallpaperKit reads Wallpapers~<idiom>.plist, DefaultWallpapers~<idiom>.plist and Collections/Collections~<idiom>.plist;
+    # an iPadOS root has only ~ipad.
     d = os.path.join(root, 'Library/Wallpaper')
-    for name in ('Wallpapers', 'DefaultWallpapers'):
+    for name in ('Wallpapers', 'DefaultWallpapers', 'Collections/Collections'):
         src, dst = os.path.join(d, name + '~ipad.plist'), os.path.join(d, name + '~iphone.plist')
         if os.path.exists(src) and not os.path.exists(dst):
             shutil.copy2(src, dst)
