@@ -149,6 +149,14 @@ def launchd(root, bluetooth):
           f'{"mapple-captured" if standin else "nobody"}, paired-watch registry '
           f'{"to mapple-nanoregistry" if registry else "left"}')
     # launchd's per-model jetsam table; without an entry a daemon gets a few MB
+    # launchd reads its jetsam table by hw.targettype (D321, the iPhone XS presentation); an iPadOS root ships only its
+    # iPads' (J171, J172), so no daemon got a jetsam priority or limit
+    d = os.path.join(root, 'System/Library/LaunchDaemons')
+    dst = os.path.join(d, 'com.apple.jetsamproperties.D321.plist')
+    src = sorted(glob.glob(os.path.join(d, 'com.apple.jetsamproperties.J*.plist')))
+    if src and not os.path.exists(dst):
+        shutil.copy2(src[0], dst)
+        print('jetsam: %s as %s' % (os.path.basename(src[0]), os.path.basename(dst)))
     tables = glob.glob(os.path.join(root, 'System/Library/LaunchDaemons/com.apple.jetsamproperties.*.plist'))
     for path in tables if standin else ():
         st = os.stat(path)
