@@ -575,8 +575,10 @@ def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, sp
     if product_props and spaced:
         # The XS's identity, this phone's capabilities: an arm64 (A10-class) userland, the Metal driver's APPLE3 family,
         # no on-device Siri or Express cards, and the panel's corners (realme's software corner: 115 px, 38 pt at @3x).
+        # No APPLE2 (or MTL2,2) fallback: MobileGestalt's DeviceSupportsASTC is true with either, and CoreAnimation and
+        # ImageIO then hand images over as Apple's tiled ASTC texture data, which SpringBoard faulted on.
         caps = {'app-macho-architecture': cstr('arm64'), 'graphics-featureset-class': cstr('APPLE3'),
-                'graphics-featureset-fallbacks': cstr('APPLE3v1:APPLE2:APPLE1:GLES2,0'), 'display-corner-radius': u32(38, 1)}
+                'graphics-featureset-fallbacks': cstr('APPLE3v1:APPLE1:GLES2,0'), 'display-corner-radius': u32(38, 1)}
         off = ('supports-on-device-siri', 'nfc-express', 'low-power-express')
         product_props = [(k, caps.get(k, v)) for k, v in product_props if k not in off]
     # --haptics (no hardware: for the audio plug-in alone), and --audio with it: /product/haptics as the iPhone XS has it. MobileGestalt's DeviceSupportsClosedLoopHaptics comes from it,
