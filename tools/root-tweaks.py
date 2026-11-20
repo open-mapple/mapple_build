@@ -43,7 +43,7 @@ screen (image versions v8-v14 in NOTES.md):
                   Reduce Transparency and Prefer Cross-Fade Transitions on for
                   the mobile user
 """
-import glob, os, plistlib, shutil, sys
+import glob, importlib.util, os, plistlib, shutil, sys
 
 BUILD, VERSION = '20H392', '16.7.16'   # replaced from the root's SystemVersion.plist in main()
 MOBILE = 501
@@ -69,6 +69,12 @@ def merge_pref(root, name, values):
     save(path, data, MOBILE, MOBILE, 0o600)
     print('pref', name, sorted(values))
 
+
+# Our jobs pass mapple/userland tools/launchd-add.py's check(), as mkiosroot-macos.sh's mappled does
+_spec = importlib.util.spec_from_file_location(
+    'launchd_add', os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../mapple/userland/tools/launchd-add.py'))
+launchd_add = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(launchd_add)
 
 CAPTURED = '/usr/libexec/mapple-captured'
 NANOREGISTRY = '/usr/libexec/mapple-nanoregistry'
@@ -113,33 +119,31 @@ def launchd(root, bluetooth):
                 job.get('MachServices', {}).pop(name, None)
     standin = os.path.exists(os.path.join(root, CAPTURED.lstrip('/')))
     if standin:
-        jobs['/System/Library/LaunchDaemons/org.openmapple.mapple-captured.plist'] = {
+        jobs['/System/Library/LaunchDaemons/org.openmapple.mapple-captured.plist'] = launchd_add.check({
             'Label': 'org.openmapple.mapple-captured',
             'Program': CAPTURED,
             'ProgramArguments': [CAPTURED],
             'MachServices': {name: True for name in CAPTURE_SERVICES if name != VIEWFINDER},
             'UserName': 'root',
             'StandardErrorPath': '/dev/console',
-        }
+        })
     # An iPadOS root has no nanoregistryd; presented as an iPhone, donotdisturbd waits for the paired-watch registry
     # while it starts, and everything that asks it waits behind it. Our stand-in answers "no paired watch".
     registry = os.path.exists(os.path.join(root, NANOREGISTRY.lstrip('/'))) and \
         not any(j.get('Label') == 'com.apple.nanoregistryd' for j in jobs.values())
     if registry:
-        jobs['/System/Library/LaunchDaemons/org.openmapple.mapple-nanoregistry.plist'] = {
+        jobs['/System/Library/LaunchDaemons/org.openmapple.mapple-nanoregistry.plist'] = launchd_add.check({
             'Label': 'org.openmapple.mapple-nanoregistry',
             'Program': NANOREGISTRY,
             'ProgramArguments': [NANOREGISTRY],
             'MachServices': {name: True for name in NANOREGISTRY_SERVICES},
-            # launchd here started neither a demand-launched job nor this one as user mobile without jetsam
-            # properties; in mappled's shape it runs at boot
-            'RunAtLoad': True,
+            'RunAtLoad': True,      # running before donotdisturbd asks
             'KeepAlive': True,
             'UserName': 'root',
             'JetsamProperties': {'JetsamPriority': 180, 'JetsamMemoryLimit': -1},
             'EnablePressuredExit': False,
-            'StandardErrorPath': '/private/var/log/mapple-nanoregistry.log',
-        }
+            'StandardErrorPath': '/private/var/log/mapple-nanoregistry.log',      # as root: it may write there
+        })
     save(path, plist, st.st_uid, st.st_gid, st.st_mode & 0o7777)
     print(f'launchd.plist: {renamed} _PanicOnCrash renamed, {len(removed)} jobs removed, capture services to '
           f'{"mapple-captured" if standin else "nobody"}, paired-watch registry '
