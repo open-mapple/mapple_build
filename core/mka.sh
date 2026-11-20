@@ -251,10 +251,12 @@ step_bootimage() {
 # device.conf has audio 1, the Metal driver.
 step_userland() {
 	local R=$OUT/root
-	rm -rf "$R/usr/libexec/mappled" "$R/usr/libexec/mapple-captured" "$R/private/var/root/mapple-dev"
+	rm -rf "$R/usr/libexec/mappled" "$R/usr/libexec/mapple-captured" "$R/usr/libexec/mapple-nanoregistry" \
+		"$R/private/var/root/mapple-dev"
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/tools/mappled/build.sh" "$OBJ/userland/mappled" >/dev/null
 	mkdir -p "$R/usr/libexec"
 	install -m 755 "$OBJ/userland/mapple-captured" "$R/usr/libexec/"	# the torch and camera, both variants
+	install -m 755 "$OBJ/userland/mapple-nanoregistry" "$R/usr/libexec/"	# the empty paired-watch registry, both
 	[ "$TARGET_BUILD_VARIANT" = userdebug ] || return 0
 	mkdir -p "$R/private/var/root/mapple-dev"
 	cp "$OBJ/userland/mappled" "$R/usr/libexec/"

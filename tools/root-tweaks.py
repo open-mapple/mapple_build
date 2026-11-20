@@ -71,6 +71,9 @@ def merge_pref(root, name, values):
 
 
 CAPTURED = '/usr/libexec/mapple-captured'
+NANOREGISTRY = '/usr/libexec/mapple-nanoregistry'
+NANOREGISTRY_SERVICES = ('com.apple.nano.nanoregistry.paireddeviceregistry', 'com.apple.nanoregistry.versionrequest',
+                         'com.apple.nanoregistry.termsacknowledgementregistry')
 VIEWFINDER = 'com.apple.coremedia.cameraviewfinder'    # NSXPC, not ours to answer: left with nobody
 CAPTURE_SERVICES = ('com.apple.coremedia.flashlight', 'com.apple.coremedia.capturesource',
                     'com.apple.coremedia.capturesession', VIEWFINDER,
@@ -118,9 +121,29 @@ def launchd(root, bluetooth):
             'UserName': 'root',
             'StandardErrorPath': '/dev/console',
         }
+    # An iPadOS root has no nanoregistryd; presented as an iPhone, donotdisturbd waits for the paired-watch registry
+    # while it starts, and everything that asks it waits behind it. Our stand-in answers "no paired watch".
+    registry = os.path.exists(os.path.join(root, NANOREGISTRY.lstrip('/'))) and \
+        not any(j.get('Label') == 'com.apple.nanoregistryd' for j in jobs.values())
+    if registry:
+        jobs['/System/Library/LaunchDaemons/org.openmapple.mapple-nanoregistry.plist'] = {
+            'Label': 'org.openmapple.mapple-nanoregistry',
+            'Program': NANOREGISTRY,
+            'ProgramArguments': [NANOREGISTRY],
+            'MachServices': {name: True for name in NANOREGISTRY_SERVICES},
+            # launchd here started neither a demand-launched job nor this one as user mobile without jetsam
+            # properties; in mappled's shape it runs at boot
+            'RunAtLoad': True,
+            'KeepAlive': True,
+            'UserName': 'root',
+            'JetsamProperties': {'JetsamPriority': 180, 'JetsamMemoryLimit': -1},
+            'EnablePressuredExit': False,
+            'StandardErrorPath': '/private/var/log/mapple-nanoregistry.log',
+        }
     save(path, plist, st.st_uid, st.st_gid, st.st_mode & 0o7777)
     print(f'launchd.plist: {renamed} _PanicOnCrash renamed, {len(removed)} jobs removed, capture services to '
-          f'{"mapple-captured" if standin else "nobody"}')
+          f'{"mapple-captured" if standin else "nobody"}, paired-watch registry '
+          f'{"to mapple-nanoregistry" if registry else "left"}')
     # launchd's per-model jetsam table; without an entry a daemon gets a few MB
     tables = glob.glob(os.path.join(root, 'System/Library/LaunchDaemons/com.apple.jetsamproperties.*.plist'))
     for path in tables if standin else ():
