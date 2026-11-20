@@ -157,19 +157,26 @@ def launchd(root, bluetooth):
     if src and not os.path.exists(dst):
         shutil.copy2(src[0], dst)
         print('jetsam: %s as %s' % (os.path.basename(src[0]), os.path.basename(dst)))
+    # With a table loaded launchd takes our daemons' bands and limits from it, not from their jobs: without an entry
+    # a daemon gets the table's default (band 40, 6 MB). mappled's job is added after this script (mkiosroot-macos.sh).
+    entries = {
+        'org.openmapple.mappled': {'JetsamPriority': 180, 'ActiveSoftMemoryLimit': -1, 'InactiveHardMemoryLimit': -1},
+        'org.openmapple.mapple-nanoregistry': {
+            'JetsamPriority': 180, 'ActiveSoftMemoryLimit': -1, 'InactiveHardMemoryLimit': -1},
+        'org.openmapple.mapple-captured': {'JetsamPriority': 140, 'ActiveSoftMemoryLimit': 200,
+                                           'InactiveHardMemoryLimit': 200},
+    }
     tables = glob.glob(os.path.join(root, 'System/Library/LaunchDaemons/com.apple.jetsamproperties.*.plist'))
-    for path in tables if standin else ():
+    for path in tables:
         st = os.stat(path)
         data = load(path)
         try:
-            data['Version4']['Daemon']['Override']
+            data['Version4']['Daemon']['Override'].update(entries)
         except KeyError:
             print('skip: jetsam table shape differs in', os.path.basename(path))
             continue
-        data['Version4']['Daemon']['Override']['org.openmapple.mapple-captured'] = {
-            'JetsamPriority': 140, 'ActiveSoftMemoryLimit': 200, 'InactiveHardMemoryLimit': 200}
         save(path, data, st.st_uid, st.st_gid, st.st_mode & 0o7777)
-        print('jetsam: mapple-captured 200 MB in', os.path.basename(path))
+        print('jetsam: our daemons in', os.path.basename(path))
     if standin:
         merge_pref(root, 'com.apple.avfoundation', {'avcapture_pardon_api_violations': 1})
         # Camera's Formats: Most Compatible (JPEG); High Efficiency asks HEIC, which nothing here encodes
