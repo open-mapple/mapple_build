@@ -99,13 +99,15 @@ def launchd(root, bluetooth):
         if '_PanicOnCrash' in job:
             job['_PanicOnCrasX'] = job.pop('_PanicOnCrash')
             renamed += 1
-    # no baseband; bluetoothd and fairplayd.H2 restart in a loop without Bluetooth and media support
+    # no baseband; bluetoothd and fairplayd.H2 (iOS 18: .A2) restart in a loop without Bluetooth and media support.
+    # While fairplayd restarts launchd holds its port, and FairPlay's clients (locationd, AppleMediaServices) wait for
+    # it with no timeout: Settings hangs behind passd, which waits on locationd.
     # lskdd: its daily activity never completes, launchd starts it again at once; wifip2pd: its sandbox check of the
     # caller fails, it exits and is asked again (no AWDL here): each about once a second
     # iOS 18: cryptexd traps in libimage4 (no Image4 environment) and is kept alive until it writes its init file,
     # which it never does (no job waits on it); appprotectiond dies in its CoreData store at every start
-    labels = ('com.apple.CommCenter', 'com.apple.fairplayd.H2', 'com.apple.lskdd', 'com.apple.wifip2pd',
-              'com.apple.security.cryptexd', 'com.apple.appprotectiond') + \
+    labels = ('com.apple.CommCenter', 'com.apple.fairplayd.H2', 'com.apple.fairplayd.A2', 'com.apple.lskdd',
+              'com.apple.wifip2pd', 'com.apple.security.cryptexd', 'com.apple.appprotectiond') + \
         (() if bluetooth else ('com.apple.bluetoothd',))
     removed = [k for k, j in jobs.items() if j.get('Label') in labels]
     for k in removed:
