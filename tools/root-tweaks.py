@@ -171,6 +171,10 @@ def launchd(root, bluetooth):
             'JetsamPriority': 180, 'ActiveSoftMemoryLimit': -1, 'InactiveHardMemoryLimit': -1},
         'org.openmapple.mapple-captured': {'JetsamPriority': 140, 'ActiveSoftMemoryLimit': 200,
                                            'InactiveHardMemoryLimit': 200},
+        # the iPhone's entry has no inactive limit, so the default 6 MB; the iPadOS agent idles at ~8 MB and was killed
+        # each time it went idle
+        'com.apple.iconservices.iconservicesagent': {'JetsamPriority': 140, 'ActiveSoftMemoryLimit': 20,
+                                                     'InactiveHardMemoryLimit': 20},
     }
     tables = glob.glob(os.path.join(root, 'System/Library/LaunchDaemons/com.apple.jetsamproperties.*.plist'))
     for path in tables:
