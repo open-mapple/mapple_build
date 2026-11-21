@@ -115,10 +115,14 @@ def launchd(root, bluetooth):
     # The recorder server is off (MediaToolbox below), so mediaserverd never answers its capture services, and a client
     # (SpringBoard's torch and mic indicator) waits on them with no timeout. They go to our stand-in
     # (mapple/userland tools/mapple-captured: the torch, no cameras) when the root has it; without it a lookup fails.
+    # iOS 18 moved them to cameracaptured, inside a feature-flag block ("#Then"); while it holds them the stand-in
+    # never starts and the torch button stays off.
     for job in jobs.values():
-        if job.get('Label') == 'com.apple.mediaserverd':
+        if job.get('Label') in ('com.apple.mediaserverd', 'com.apple.cameracaptured'):
+            services = job.get('MachServices', {})
             for name in CAPTURE_SERVICES:
-                job.get('MachServices', {}).pop(name, None)
+                services.pop(name, None)
+                services.get('#Then', {}).pop(name, None)
     standin = os.path.exists(os.path.join(root, CAPTURED.lstrip('/')))
     if standin:
         jobs['/System/Library/LaunchDaemons/org.openmapple.mapple-captured.plist'] = launchd_add.check({
