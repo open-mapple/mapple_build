@@ -2,7 +2,6 @@
 # mka [target ...] [NAME=value ...], after lunch. Targets (default mapple: all of them, in this order):
 #   headers kernel shim loader adt payload installer bootimage userland cellular manager audio gpu rootdmg rootimage rootsparse
 #   zip
-#   (mapple: all but manager, whose iOS 16 build doesn't belong on the iPadOS root yet)
 # NAME=value:
 #   ROOT_IPSW=path     your own copy of the iPadOS IPSW the root comes from (else fetched into out/dl/)
 #   ANDROID_BOOT=path  a backup of your phone's boot partition: bootimage chains the loader in front of it
@@ -483,7 +482,7 @@ sys.exit(open(sys.argv[2]).read().split("\n")[2] != "blocks %d" % struct.unpack(
 
 for t in $targets; do
 	case $t in
-	mapple) set -- headers kernel shim loader adt payload installer bootimage userland cellular audio gpu rootdmg rootimage rootsparse zip ;;
+	mapple) set -- headers kernel shim loader adt payload installer bootimage userland cellular manager audio gpu rootdmg rootimage rootsparse zip ;;
 	headers|kernel|shim|loader|adt|payload|installer|bootimage|userland|cellular|manager|audio|gpu|rootdmg|rootimage|rootsparse|zip) set -- "$t" ;;
 	*) echo "mka: no target $t" >&2; exit 1 ;;
 	esac
