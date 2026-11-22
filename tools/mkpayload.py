@@ -183,7 +183,12 @@ def build(kernel_path, adt_path, cmdline, ramdisk_path=None):
     struct.pack_into('<8sII', out, 0, b'MAPPLEPL', 1, len(pieces))
     struct.pack_into('<7Q', out, 0x10, virt_base, m['entry'], adt_off, len(adt_blob), kernel_end,
                      PHYS_BASE, MEM_SIZE)
-    cl = cmdline.encode()[:BOOT_LINE_LENGTH - 1]
+    cl = cmdline.encode()
+    # XNU's boot line holds 607 bytes and a NUL; mtkloader appends its own arguments after ours (mp_ili_fw, mp_lvts_*,
+    # mp_dvfs_tbl, mp_quietboot) only while they fit, so a line cut short here loses arguments without a word
+    if len(cl) > BOOT_LINE_LENGTH - 1:
+        raise SystemExit(f'mkpayload.py: the kernel line is {len(cl)} bytes, over the {BOOT_LINE_LENGTH - 1} the payload '
+                         f'holds (mtkloader adds its own after it while there is room): shorten device.conf\'s cmdline')
     out[CMDLINE:CMDLINE + len(cl)] = cl
     for i, t in enumerate(seg_table):
         struct.pack_into('<4Q', out, SEG_TABLE + 32 * i, *t)
