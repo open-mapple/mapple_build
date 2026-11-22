@@ -292,12 +292,13 @@ step_cellular() {
 	DEVELOPER_DIR=$X15 bash "$T/build.sh" "$C" >/dev/null
 	DEVELOPER_DIR=$X15 bash "$T/callprovider/build.sh" "$C" >/dev/null
 	DEVELOPER_DIR=$X15 bash "$T/app/build.sh" "$C" >/dev/null
-	DEVELOPER_DIR=$X15 bash "$T/phone/build.sh" "$C" >/dev/null
+	[ ! -d "$T/phone" ] || DEVELOPER_DIR=$X15 bash "$T/phone/build.sh" "$C" >/dev/null	# our Phone.app, until the line dropped it
 	mkdir -p "$R/usr/libexec" "$R/usr/lib/telephony" "$R/Applications" "$R/System/Library/LaunchDaemons"
 	install -m 755 "$C/mdinit" "$C/telephonyd" "$C/callprovider" "$R/usr/libexec/"
 	install -m 644 "$C/libril-mediatek.dylib" "$R/usr/lib/telephony/"
 	# the apps as Mapple.app is copied: the tree, the executable 755, the rest 644
 	for a in Phone SMS; do
+		[ -d "$C/$a.app" ] || continue
 		cp -R "$C/$a.app" "$R/Applications/"
 		find "$R/Applications/$a.app" -type d -exec chmod 755 {} + && find "$R/Applications/$a.app" -type f -exec chmod 644 {} +
 		x=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$R/Applications/$a.app/Info.plist")
@@ -305,7 +306,7 @@ step_cellular() {
 	done
 	install -m 644 "$H/mdinit/org.openmapple.mdinit.plist" "$T/telephonyd/org.openmapple.telephonyd.plist" \
 		"$T/callprovider/org.openmapple.callprovider.plist" "$R/System/Library/LaunchDaemons/"
-	say "cellular: mdinit, libril-mediatek, telephonyd, callprovider, Phone.app, SMS.app and their jobs in the root"
+	say "cellular: mdinit, libril-mediatek, telephonyd, callprovider, the apps there are and their jobs in the root"
 }
 
 # The Mapple app (mapple/manager) in /Applications, both variants; rootimage copies it as root, so its helper is
