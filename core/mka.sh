@@ -257,7 +257,15 @@ step_userland() {
 	mkdir -p "$R/usr/libexec"
 	install -m 755 "$OBJ/userland/mapple-captured" "$R/usr/libexec/"	# the torch and camera, both variants
 	install -m 755 "$OBJ/userland/mapple-nanoregistry" "$R/usr/libexec/"	# the empty paired-watch registry, both
-	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/camera/build.sh" "$OBJ/camera" >/dev/null
+	# OpenH264 (pinned in common.conf) for the camera's H.264 encoder, built once
+	if [ ! -f "$OBJ/openh264/lib/libopenh264.a" ]; then
+		rm -rf "$OBJ/openh264"; mkdir -p "$OBJ/openh264"
+		tar -xzf "$(fetch openh264)" -C "$OBJ/openh264"
+		mv "$OBJ"/openh264/openh264-* "$OBJ/openh264/lib"
+		(cd "$OBJ/openh264/lib" && DEVELOPER_DIR=$X15 make -j8 OS=ios ARCH=arm64 SDK_MIN=16.0 \
+			SDKROOT="$(DEVELOPER_DIR=$X15 xcrun --sdk iphoneos --show-sdk-path)" libopenh264.a >/dev/null)
+	fi
+	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/camera/build.sh" "$OBJ/camera" "$OBJ/openh264/lib" >/dev/null
 	mkdir -p "$R/usr/lib/mapple"
 	install -m 755 "$OBJ/camera/capture.dylib" "$R/usr/lib/mapple/"	# the camera in cameracaptured, with mp_capd=1
 	[ "$TARGET_BUILD_VARIANT" = userdebug ] || return 0
