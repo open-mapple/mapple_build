@@ -2,7 +2,7 @@
 """Build the minimal Apple Device Tree that the MT6781 xnu needs to boot.
 
 Only what the early boot path actually reads (see NOTES.md); every MMIO
-address comes from the sweet live FDT. Usage:  mkadt.py OUT.adt [--dump] [--qemu] [--highmem] [--viva|--spaced [--ufs] [--haptics|--audio] [--torch] [--camera] [--resize]] [--canvas=WxH]
+address comes from the sweet live FDT. Usage:  mkadt.py OUT.adt [--dump] [--qemu] [--highmem] [--viva|--spaced [--ufs] [--haptics|--audio] [--torch] [--camera] [--resize] [--bluetooth]] [--canvas=WxH]
 """
 import hashlib, os, struct, sys
 
@@ -256,7 +256,7 @@ def mapple_devices(ph, phandle, gic_ph, ecid):
     ]
 
 
-def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=False):
+def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=False, bluetooth=False):
     """realme 8i /arm-io devices: viva's MT6781 blocks, its own keys and touch screen; nothing for chips it lacks."""
     io = lambda pa, size: u64(pa - SOC_BASE, size)
     eint_ph = next(phandle)
@@ -388,11 +388,26 @@ def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=F
             ('local-mac-address', wifi_mac(ecid)),
             ('wifi-vendor', cstr('Murata')),
         ]),
-    ]
+    ] + ([
+        # --bluetooth: bluetoothd looks for IODeviceTree:/arm-io/bluetooth and its local-mac-address from the start;
+        # the kernel's own "bluetooth" service (MappleBluetooth.cpp) appears only once the controller is up. The
+        # iPhone X's properties, UART transport (the node as ios-guacamole 396a851's mkadt.py makes it, Corey Cusick, MIT).
+        node('bluetooth', [
+            ph(),
+            ('device_type', cstr('bluetooth')),
+            ('compatible', cstr('bluetooth,n88')),
+            ('transport-encoding', u32(3)),
+            ('transport-speed', u32(3000000)),
+            ('vendor-id', u32(0x05ac)),
+            ('product-id', u32(0x12a0)),
+            ('coex', u32(2)),
+            ('local-mac-address', bytes([0x02]) + struct.pack('>Q', ecid)[3:7] + b'\x02'),
+        ]),
+    ] if bluetooth else [])
 
 
 def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, spaced=False, audio=False, haptics=False,
-          torch=False, camera=False, resize=False):
+          torch=False, camera=False, resize=False, bluetooth=False):
     """qemu=True: same tree, but with QEMU virt's GIC addresses and CNTFRQ (tools/qemu-sweet.py).
     viva=True: Redmi Note 11 Pro 4G addresses. Without mapple_ufs there is no UFS node, so the
     kernel never touches storage; with it the kernel drives the MediaTek host LK left running."""
@@ -535,7 +550,7 @@ def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, sp
             ('compatible', cstr('mapple,display')),
             ('canvas-width', u32(CANVAS[0])),
             ('canvas-height', u32(CANVAS[1])),
-        ])] + (spaced_devices(ph, phandle, gic_ph, ecid, audio, torch, camera) if spaced else mapple_devices(ph, phandle, gic_ph, ecid) if viva else []))
+        ])] + (spaced_devices(ph, phandle, gic_ph, ecid, audio, torch, camera, bluetooth) if spaced else mapple_devices(ph, phandle, gic_ph, ecid) if viva else []))
 
     fbcon = node('mapple-fbcon', [
         ph(),
@@ -622,7 +637,7 @@ if __name__ == '__main__':
     root = build(qemu='--qemu' in sys.argv, highmem='--highmem' in sys.argv, viva='--viva' in sys.argv,
                  mapple_ufs='--ufs' in sys.argv, spaced='--spaced' in sys.argv, audio='--audio' in sys.argv,
                  haptics='--haptics' in sys.argv, torch='--torch' in sys.argv, camera='--camera' in sys.argv,
-                 resize='--resize' in sys.argv)
+                 resize='--resize' in sys.argv, bluetooth='--bluetooth' in sys.argv)
     blob = adt.serialize(root)
     open(sys.argv[1], 'wb').write(blob)
     if '--dump' in sys.argv:
