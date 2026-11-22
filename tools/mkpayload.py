@@ -10,15 +10,15 @@ rewritten to its unslid target. The shim then only copies flat segments.
 
 Payload layout (little endian, all offsets from payload start):
   0x000  char  magic[8] = "MAPPLEPL"
-  0x008  u32   version = 1, nsegs
+  0x008  u32   version (1: line 608, xnu-8796; 2: line 1024, xnu-11215), nsegs
   0x010  u64   virt_base      kernel VA that maps to phys_base
   0x018  u64   entry_va       LC_UNIXTHREAD pc
   0x020  u64   adt_off, adt_size
   0x030  u64   kernel_end_va  end of the highest segment (page aligned)
   0x038  u64   phys_base      kernel-managed RAM (same values as the ADT's dram-base/size)
   0x040  u64   mem_size
-  0x048  char  cmdline[608]
-  0x2a8  seg[nsegs] { u64 vmaddr, vmsize, file_off(in payload), file_size }
+  0x048  char  cmdline[608 or 1024]: the kernel's BOOT_LINE_LENGTH, from its Darwin version
+  0x2a8 / 0x448  seg[nsegs] { u64 vmaddr, vmsize, file_off(in payload), file_size }
 
 --ramdisk appends IMAGE as one more segment right after the kernel and moves
 kernel_end past it, so the shim needs no changes: the image lands below the
@@ -33,9 +33,17 @@ import adt  # noqa: E402
 
 LC_SEGMENT_64, LC_UNIXTHREAD, LC_DYLD_CHAINED_FIXUPS = 0x19, 0x5, 0x80000034
 PAGE = 0x4000
-BOOT_LINE_LENGTH = 608
 CMDLINE = 0x48
-SEG_TABLE = CMDLINE + BOOT_LINE_LENGTH	# 0x2a8
+LOADER_ROOM = 180	# what mtkloader adds: mp_ili_fw, mp_lvts_*, mp_dvfs_tbl, mp_quietboot=1, a safe boot's pair
+
+
+def line_layout(buf):
+    """(payload version, BOOT_LINE_LENGTH) for the kernel: Darwin 24 and up (xnu-11215) 1024, older (xnu-8796) 608."""
+    at = buf.find(b'Darwin Kernel Version ')
+    if at < 0:
+        raise SystemExit('mkpayload.py: no "Darwin Kernel Version" in the kernel')
+    major = int(buf[at + 22:at + 26].split(b'.')[0])
+    return (2, 1024) if major >= 24 else (1, 608)
 
 
 def parse_macho(buf):
@@ -168,7 +176,9 @@ def build(kernel_path, adt_path, cmdline, ramdisk_path=None):
         adt_blob = add_ramdisk_to_adt(adt_blob, rd_pa, rd_size)
         ramdisk = (hex(rd_pa), hex(rd_size))
 
-    hdr_size = SEG_TABLE + 32 * len(pieces)
+    version, line_len = line_layout(buf)
+    seg_table_off = CMDLINE + line_len
+    hdr_size = seg_table_off + 32 * len(pieces)
     out = bytearray(hdr_size)
     seg_table = []
     for vmaddr, vmsize, data in pieces:
@@ -180,19 +190,20 @@ def build(kernel_path, adt_path, cmdline, ramdisk_path=None):
     out += adt_blob
     out += b'\0' * (-len(out) & 0xf)
 
-    struct.pack_into('<8sII', out, 0, b'MAPPLEPL', 1, len(pieces))
+    struct.pack_into('<8sII', out, 0, b'MAPPLEPL', version, len(pieces))
     struct.pack_into('<7Q', out, 0x10, virt_base, m['entry'], adt_off, len(adt_blob), kernel_end,
                      PHYS_BASE, MEM_SIZE)
     cl = cmdline.encode()
-    # XNU's boot line holds 607 bytes and a NUL; mtkloader appends its own arguments after ours (mp_ili_fw, mp_lvts_*,
-    # mp_dvfs_tbl, mp_quietboot) only while they fit, so a line cut short here loses arguments without a word
-    if len(cl) > BOOT_LINE_LENGTH - 1:
-        raise SystemExit(f'mkpayload.py: the kernel line is {len(cl)} bytes, over the {BOOT_LINE_LENGTH - 1} the payload '
-                         f'holds (mtkloader adds its own after it while there is room): shorten device.conf\'s cmdline')
+    # XNU's boot line holds line_len - 1 bytes and a NUL. mtkloader adds its own arguments only while they fit: on the
+    # 1024 line ours leave them room; on the 608 line (release 1) the whole 607 stays allowed, as it always was
+    budget = line_len - 1 - (LOADER_ROOM if version == 2 else 0)
+    if len(cl) > budget:
+        raise SystemExit(f'mkpayload.py: the kernel line is {len(cl)} bytes, over the {budget} a version {version} payload '
+                         f'allows ({line_len - 1} minus what mtkloader adds): shorten device.conf\'s cmdline')
     out[CMDLINE:CMDLINE + len(cl)] = cl
     for i, t in enumerate(seg_table):
-        struct.pack_into('<4Q', out, SEG_TABLE + 32 * i, *t)
-    info = dict(cputype=hex(m['cputype']), cpusub=m['cpusub'], fixups=nfix, virt_base=hex(virt_base),
+        struct.pack_into('<4Q', out, seg_table_off + 32 * i, *t)
+    info = dict(payload_version=version, cputype=hex(m['cputype']), cpusub=m['cpusub'], fixups=nfix, virt_base=hex(virt_base),
                 entry=hex(m['entry']), kernel_end=hex(kernel_end), ramdisk=ramdisk, size=len(out),
                 segs=[(s['name'], hex(s['vmaddr']), hex(s['vmsize'])) for s in segs])
     return bytes(out), info
