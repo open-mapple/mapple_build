@@ -18,7 +18,7 @@ screen (image versions v8-v14 in NOTES.md):
                   a 200 MB jetsam limit (jetsamproperties: its preview buffers and
                   photos), and AVFoundation logging the API violations it would
                   throw for (Camera.app asks the iPhone X's photo features; the
-                  reason shows in the log), Camera's Formats set to Most Compatible;
+                  reason shows in the log);
                   lskdd and wifip2pd (relaunched about once a second)
   containers      /private/var/containers/{Bundle,Data/System,Shared/SystemGroup,Temp}
                   (on iOS they live on the data volume)
@@ -46,6 +46,8 @@ screen (image versions v8-v14 in NOTES.md):
   light UI        with DEVICE and `light_ui 1` in its device.conf: Reduce Motion,
                   Reduce Transparency and Prefer Cross-Fade Transitions on for
                   the mobile user
+  camera          CoreMedia's SeparateCodecProcess_Encode off (video encodes in
+                  the calling process); Camera's Formats Most Compatible (JPEG)
 """
 import glob, importlib.util, os, plistlib, shutil, sys
 
@@ -195,8 +197,6 @@ def launchd(root, bluetooth):
         print('jetsam: our daemons in', os.path.basename(path))
     if standin:
         merge_pref(root, 'com.apple.avfoundation', {'avcapture_pardon_api_violations': 1})
-        # Camera's Formats: Most Compatible (JPEG); High Efficiency asks HEIC, which nothing here encodes
-        merge_pref(root, 'com.apple.camera', {'CAMUserPreferenceCaptureEncodingBehavior': 1})
 
 
 def containers(root):
@@ -395,6 +395,21 @@ def wallpapers(root):
             print('wallpaper: %s as %s' % (os.path.basename(src), os.path.basename(dst)))
 
 
+def camera_encoding(root):
+    # No HEVC encoder here (AVE is the iPhone's): VideoToolbox's encodes stay in the calling process (CoreMedia's
+    # SeparateCodecProcess_Encode off, else videocodecd runs them), where cameracaptured's capture.dylib registers its
+    # H.264 encoder; and Camera's Formats are Most Compatible, JPEG photos (CameraUI takes
+    # CAMUserPreferenceCaptureEncodingBehavior 1 as no HEVC).
+    d = os.path.join(root, 'private/var/preferences/FeatureFlags/Domain')
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, 'CoreMedia.plist')
+    data = load(path) if os.path.exists(path) else {}
+    data['SeparateCodecProcess_Encode'] = {'Enabled': False}
+    save(path, data, 0, 0, 0o644)
+    print('feature flag CoreMedia/SeparateCodecProcess_Encode off')
+    merge_pref(root, 'com.apple.camera', {'CAMUserPreferenceCaptureEncodingBehavior': 1})
+
+
 def main():
     if len(sys.argv) not in (2, 3) or not os.path.isdir(os.path.join(sys.argv[1], 'System/Library/xpc')):
         sys.exit(__doc__)
@@ -415,6 +430,7 @@ def main():
     event_timing(root)
     boot_logo(root)
     wallpapers(root)
+    camera_encoding(root)
     merge_pref(root, 'com.apple.springboard', {
         'BKNoWatchdogs': True,
         'FBLaunchWatchdogExceptions': {'com.apple.purplebuddy': 100.0},
