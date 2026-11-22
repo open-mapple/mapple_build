@@ -177,7 +177,8 @@ step_loader() {
 	local L=$OBJ/loader touch=none
 	rm -rf "$L"; mkdir -p "$L/mtk/loader" "$L/shim"
 	(cd "$TOP/mapple/loader/mtk/loader" && git ls-files -z -c -o --exclude-standard | rsync -a -0 --files-from=- ./ "$L/mtk/loader/")
-	cp "$TOP/mapple/loader/shim/bootrec.h" "$L/shim/"	# the boot menu reads the boot-args record too
+	# the boot menu reads the boot-args record; boot_args and the line's arguments are laid out as the shim does
+	cp "$TOP/mapple/loader/shim/bootrec.h" "$TOP/mapple/loader/shim/bootargs.h" "$TOP/mapple/loader/shim/cmdarg.h" "$L/shim/"
 	cp "$OBJ/headers/font8x16.h" "$L/mtk/loader/"
 	[ ! -f "$DEV/fw-touch/hdl_firmware.img" ] || touch=$DEV/fw-touch/hdl_firmware.img
 	printf 'CONFIG_SOC="%s"\n' "$SOC" > "$L/.config"
