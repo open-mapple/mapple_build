@@ -19,7 +19,9 @@ screen (image versions v8-v14 in NOTES.md):
                   photos), and AVFoundation logging the API violations it would
                   throw for (Camera.app asks the iPhone X's photo features; the
                   reason shows in the log);
-                  lskdd and wifip2pd (relaunched about once a second)
+                  lskdd and wifip2pd (relaunched about once a second); the cellular
+                  jobs (mdinit, telephonyd, callprovider) mka's CELLULAR=1 staged in
+                  LaunchDaemons, when their programs are in the root
   containers      /private/var/containers/{Bundle,Data/System,Shared/SystemGroup,Temp}
                   (on iOS they live on the data volume)
   migration       DataMigration runs once at the first boot with only
@@ -86,6 +88,7 @@ CAPTURED = '/usr/libexec/mapple-captured'
 NANOREGISTRY = '/usr/libexec/mapple-nanoregistry'
 NANOREGISTRY_SERVICES = ('com.apple.nano.nanoregistry.paireddeviceregistry', 'com.apple.nanoregistry.versionrequest',
                          'com.apple.nanoregistry.termsacknowledgementregistry')
+CELLULAR_JOBS = ('org.openmapple.mdinit', 'org.openmapple.telephonyd', 'org.openmapple.callprovider')
 VIEWFINDER = 'com.apple.coremedia.cameraviewfinder'    # NSXPC, not ours to answer: left with nobody
 CAPTURE_SERVICES = ('com.apple.coremedia.flashlight', 'com.apple.coremedia.capturesource',
                     'com.apple.coremedia.capturesession', VIEWFINDER,
@@ -156,10 +159,19 @@ def launchd(root, bluetooth):
             'EnablePressuredExit': False,
             'StandardErrorPath': '/private/var/log/mapple-nanoregistry.log',      # as root: it may write there
         })
+    # Cellular (mka's CELLULAR=1): the jobs it staged in LaunchDaemons, each when its program is in the root too
+    cellular = []
+    for label in CELLULAR_JOBS:
+        staged = os.path.join(root, 'System/Library/LaunchDaemons', label + '.plist')
+        if os.path.exists(staged):
+            job = load(staged)
+            if os.path.exists(os.path.join(root, job['ProgramArguments'][0].lstrip('/'))):
+                jobs['/System/Library/LaunchDaemons/%s.plist' % label] = launchd_add.check(job)
+                cellular.append(label)
     save(path, plist, st.st_uid, st.st_gid, st.st_mode & 0o7777)
     print(f'launchd.plist: {renamed} _PanicOnCrash renamed, {len(removed)} jobs removed, capture services to '
           f'{"mapple-captured" if standin else "nobody"}, paired-watch registry '
-          f'{"to mapple-nanoregistry" if registry else "left"}')
+          f'{"to mapple-nanoregistry" if registry else "left"}, cellular jobs: {", ".join(cellular) or "none"}')
     # launchd's per-model jetsam table; without an entry a daemon gets a few MB
     # launchd reads its jetsam table by hw.targettype (D321, the iPhone XS presentation); an iPadOS root ships only its
     # iPads' (J171, J172), so no daemon got a jetsam priority or limit
@@ -182,6 +194,9 @@ def launchd(root, bluetooth):
         'com.apple.iconservices.iconservicesagent': {'JetsamPriority': 140, 'ActiveSoftMemoryLimit': 20,
                                                      'InactiveHardMemoryLimit': 20},
     }
+    # the cellular daemons, only in a root that has them: above the UI's bands, as mappled (a call outlives SpringBoard)
+    entries.update({label: {'JetsamPriority': 180, 'ActiveSoftMemoryLimit': -1, 'InactiveHardMemoryLimit': -1}
+                    for label in cellular})
     tables = glob.glob(os.path.join(root, 'System/Library/LaunchDaemons/com.apple.jetsamproperties.*.plist'))
     for path in tables:
         st = os.stat(path)

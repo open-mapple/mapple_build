@@ -1,11 +1,13 @@
 #!/bin/bash
 # mka [target ...] [NAME=value ...], after lunch. Targets (default mapple: all of them, in this order):
-#   headers kernel shim loader adt payload installer bootimage userland manager audio gpu rootdmg rootimage rootsparse zip
+#   headers kernel shim loader adt payload installer bootimage userland cellular manager audio gpu rootdmg rootimage rootsparse
+#   zip
 #   (mapple: all but manager, whose iOS 16 build doesn't belong on the iPadOS root yet)
 # NAME=value:
 #   ROOT_IPSW=path     your own copy of the iPadOS IPSW the root comes from (else fetched into out/dl/)
 #   ANDROID_BOOT=path  a backup of your phone's boot partition: bootimage chains the loader in front of it
 #   KERNEL=path        a kernel already built (skips the kernel build)
+#   CELLULAR=1         the modem's user space and the Phone and Messages apps in the root (off until the modem registers)
 #   TOUCH_FW=path      the phone's FW_NF_ILI7807S_*.bin into the payload (item ilifw); the zip's products otherwise
 #                      read it from the tail area, where the zip puts it; the development layout takes fw-touch/'s
 #   XCODE15_DEVELOPER_DIR=path  Xcode 15.4's Developer directory, if Spotlight can't find it
@@ -274,6 +276,38 @@ step_userland() {
 	for f in vln bootrec mstat mapple-usbd; do cp "$OBJ/userland/$f" "$R/private/var/root/mapple-dev/"; done
 }
 
+# CELLULAR=1: the modem's user space and the Phone and Messages apps in the root (mdinit, the radio plug-in, telephonyd,
+# callprovider, Phone.app, SMS.app, and their launchd jobs staged in LaunchDaemons for root-tweaks.py to add), from
+# hardware/mediatek/telephony and mapple/telephony (the manifest's cellular group). Off by default: until the modem
+# registers, the root has none of it. The modem itself starts only with the kernel's mp_md_steps.
+step_cellular() {
+	local R=$OUT/root C=$OBJ/cellular H=$TOP/hardware/mediatek/telephony T=$TOP/mapple/telephony a x
+	rm -rf "$R/usr/libexec/mdinit" "$R/usr/libexec/telephonyd" "$R/usr/libexec/callprovider" "$R/usr/lib/telephony" \
+		"$R/Applications/Phone.app" "$R/Applications/SMS.app" \
+		"$R"/System/Library/LaunchDaemons/org.openmapple.{mdinit,telephonyd,callprovider}.plist
+	[ "${CELLULAR:-0}" = 1 ] || return 0
+	[ -d "$H" ] && [ -d "$T" ] || { echo "mka: CELLULAR=1 needs hardware/mediatek/telephony and mapple/telephony (repo init ... -g default,cellular)" >&2; exit 1; }
+	rm -rf "$C"; mkdir -p "$C"
+	DEVELOPER_DIR=$X15 bash "$H/build.sh" "$C" >/dev/null
+	DEVELOPER_DIR=$X15 bash "$T/build.sh" "$C" >/dev/null
+	DEVELOPER_DIR=$X15 bash "$T/callprovider/build.sh" "$C" >/dev/null
+	DEVELOPER_DIR=$X15 bash "$T/app/build.sh" "$C" >/dev/null
+	DEVELOPER_DIR=$X15 bash "$T/phone/build.sh" "$C" >/dev/null
+	mkdir -p "$R/usr/libexec" "$R/usr/lib/telephony" "$R/Applications" "$R/System/Library/LaunchDaemons"
+	install -m 755 "$C/mdinit" "$C/telephonyd" "$C/callprovider" "$R/usr/libexec/"
+	install -m 644 "$C/libril-mediatek.dylib" "$R/usr/lib/telephony/"
+	# the apps as Mapple.app is copied: the tree, the executable 755, the rest 644
+	for a in Phone SMS; do
+		cp -R "$C/$a.app" "$R/Applications/"
+		find "$R/Applications/$a.app" -type d -exec chmod 755 {} + && find "$R/Applications/$a.app" -type f -exec chmod 644 {} +
+		x=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$R/Applications/$a.app/Info.plist")
+		chmod 755 "$R/Applications/$a.app/$x"
+	done
+	install -m 644 "$H/mdinit/org.openmapple.mdinit.plist" "$T/telephonyd/org.openmapple.telephonyd.plist" \
+		"$T/callprovider/org.openmapple.callprovider.plist" "$R/System/Library/LaunchDaemons/"
+	say "cellular: mdinit, libril-mediatek, telephonyd, callprovider, Phone.app, SMS.app and their jobs in the root"
+}
+
 # The Mapple app (mapple/manager) in /Applications, both variants; rootimage copies it as root, so its helper is
 # set-user-ID root there. Its tweak loader in /usr/lib/mapple, which the kernel uses only with mp_inject=1.
 step_manager() {
@@ -448,8 +482,8 @@ sys.exit(open(sys.argv[2]).read().split("\n")[2] != "blocks %d" % struct.unpack(
 
 for t in $targets; do
 	case $t in
-	mapple) set -- headers kernel shim loader adt payload installer bootimage userland audio gpu rootdmg rootimage rootsparse zip ;;
-	headers|kernel|shim|loader|adt|payload|installer|bootimage|userland|manager|audio|gpu|rootdmg|rootimage|rootsparse|zip) set -- "$t" ;;
+	mapple) set -- headers kernel shim loader adt payload installer bootimage userland cellular audio gpu rootdmg rootimage rootsparse zip ;;
+	headers|kernel|shim|loader|adt|payload|installer|bootimage|userland|cellular|manager|audio|gpu|rootdmg|rootimage|rootsparse|zip) set -- "$t" ;;
 	*) echo "mka: no target $t" >&2; exit 1 ;;
 	esac
 	for s in "$@"; do say "$s"; "step_$s"; done
