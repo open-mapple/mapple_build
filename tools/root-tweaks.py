@@ -39,6 +39,10 @@ screen (image versions v8-v14 in NOTES.md):
   activation      mobileactivationd data ark seeded; the actual Activated state
                   comes from its Hactivation branch, selected by the /chosen
                   security-status properties in tools/mkadt.py
+  jetsam          D321's table from the iPad's; our daemons' entries; lsd, installd, pkd, FileProvider and
+                  containermanagerd limits raised to 128 MB
+  static posters  with `static_wallpapers 1`: Mercury, Unity2025 and Pride poster extensions moved to
+                  ExtensionKit/Extensions.off
   light UI        with DEVICE and `light_ui 1` in its device.conf: Reduce Motion,
                   Reduce Transparency and Prefer Cross-Fade Transitions on for
                   the mobile user
@@ -181,7 +185,9 @@ def launchd(root, bluetooth):
         st = os.stat(path)
         data = load(path)
         try:
-            data['Version4']['Daemon']['Override'].update(entries)
+            override = data['Version4']['Daemon']['Override']
+            override.update(entries)
+            floor_limits(override)
         except KeyError:
             print('skip: jetsam table shape differs in', os.path.basename(path))
             continue
@@ -350,6 +356,34 @@ def boot_logo(root):
                 print('boot logo: %s as %s' % (os.path.basename(src), os.path.basename(dst)))
 
 
+# LaunchServices' database is rebuilt from nothing after a reboot that changed apps; the iPhone's few-MB limits let jetsam
+# kill lsd (and the installers around it) halfway, and apps installed from a file then don't launch
+FLOORED = ('com.apple.lsd', 'com.apple.mobile.installd', 'com.apple.pluginkit.pkd', 'com.apple.FileProvider',
+           'com.apple.containermanagerd')
+FLOOR_MB = 128
+
+
+def floor_limits(override):
+    for label in [l for l in override if l in FLOORED or l.startswith(tuple(f + '.' for f in FLOORED))]:
+        e = dict(override[label])
+        for key in ('ActiveSoftMemoryLimit', 'InactiveHardMemoryLimit'):
+            if e.get(key, 0) != -1:
+                e[key] = max(e.get(key, 0), FLOOR_MB)
+        override[label] = e
+
+
+def static_wallpapers(root):
+    # the animated posters (each a full-screen shader per frame) are more than this GPU draws smoothly or coolly; moved
+    # aside, not deleted: move them back to restore them. The gallery keeps the static kinds.
+    d = os.path.join(root, 'System/Library/ExtensionKit/Extensions')
+    off = d + '.off'
+    for name in ('MercuryPosterExtension.appex', 'Unity2025Poster.appex', 'PridePosterExtension.appex'):
+        if os.path.isdir(os.path.join(d, name)):
+            os.makedirs(off, exist_ok=True)
+            shutil.move(os.path.join(d, name), os.path.join(off, name))
+            print('static wallpapers: %s moved to Extensions.off' % name)
+
+
 def wallpapers(root):
     # WallpaperKit reads Wallpapers~<idiom>.plist, DefaultWallpapers~<idiom>.plist and Collections/Collections~<idiom>.plist;
     # an iPadOS root has only ~ipad.
@@ -397,6 +431,8 @@ def main():
         'LockdownActivationIndicatesCloudConfigurationAvailable': False})
     if conf.get('light_ui') == '1':
         light_ui(root)
+    if conf.get('static_wallpapers') == '1':
+        static_wallpapers(root)
 
 
 if __name__ == '__main__':
