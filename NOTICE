@@ -11,3 +11,6 @@ Open Mapple: the build system. MIT (LICENSE), except mapple-install with SplitBo
 
 Fetched when the user builds, never kept here: iOS, from Apple's servers (Apple's licence); the iOS SDK
 (github.com/theos/sdks); darwin-xnu-build (github.com/blacktop/darwin-xnu-build, MIT).
+
+ios-guacamole (github.com/coreycusick/ios-guacamole, commit 396a851): tools/mkadt.py's /arm-io/bluetooth node follows
+its tools/mkadt.py. MIT, Copyright (c) 2026 Corey Cusick.
