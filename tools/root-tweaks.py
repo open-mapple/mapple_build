@@ -115,8 +115,11 @@ def launchd(root, bluetooth):
     # caller fails, it exits and is asked again (no AWDL here): each about once a second
     # iOS 18: cryptexd traps in libimage4 (no Image4 environment) and is kept alive until it writes its init file,
     # which it never does (no job waits on it); appprotectiond dies in its CoreData store at every start
+    # griddatad (Clean Energy Charging's grid forecast) deadlocks on its own service; PowerUIAgent waits on it at start
+    # and Settings > Battery waits on PowerUIAgent (isMCLSupported), with no timeout. Without the job both fail at once.
     labels = ('com.apple.CommCenter', 'com.apple.fairplayd.H2', 'com.apple.fairplayd.A2', 'com.apple.lskdd',
-              'com.apple.wifip2pd', 'com.apple.security.cryptexd', 'com.apple.appprotectiond') + \
+              'com.apple.wifip2pd', 'com.apple.security.cryptexd', 'com.apple.appprotectiond',
+              'com.apple.griddatad') + \
         (() if bluetooth else ('com.apple.bluetoothd',))
     removed = [k for k, j in jobs.items() if j.get('Label') in labels]
     for k in removed:
