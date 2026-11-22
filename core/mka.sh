@@ -257,6 +257,9 @@ step_userland() {
 	mkdir -p "$R/usr/libexec"
 	install -m 755 "$OBJ/userland/mapple-captured" "$R/usr/libexec/"	# the torch and camera, both variants
 	install -m 755 "$OBJ/userland/mapple-nanoregistry" "$R/usr/libexec/"	# the empty paired-watch registry, both
+	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/camera/build.sh" "$OBJ/camera" >/dev/null
+	mkdir -p "$R/usr/lib/mapple"
+	install -m 755 "$OBJ/camera/capture.dylib" "$R/usr/lib/mapple/"	# the camera in cameracaptured, with mp_capd=1
 	[ "$TARGET_BUILD_VARIANT" = userdebug ] || return 0
 	mkdir -p "$R/private/var/root/mapple-dev"
 	cp "$OBJ/userland/mappled" "$R/usr/libexec/"
@@ -267,7 +270,7 @@ step_userland() {
 # set-user-ID root there. Its tweak loader in /usr/lib/mapple, which the kernel uses only with mp_inject=1.
 step_manager() {
 	local R=$OUT/root
-	rm -rf "$R/Applications/Mapple.app" "$R/usr/lib/mapple"
+	rm -rf "$R/Applications/Mapple.app" "$R/usr/lib/mapple/tweakloader.dylib" "$R/usr/lib/mapple/fpdvolume.dylib"
 	if [ ! -d "$TOP/mapple/manager" ]; then	# mapple_manager is private: the released app, pinned in common.conf
 		[ -n "$(conf mapple_app_url "$COMMON_CONF")" ] || { echo "mka: no mapple/manager and no mapple_app pin" >&2; exit 1; }
 		tar -C "$R" -xf "$(fetch mapple_app)" ./Applications/Mapple.app ./usr/lib/mapple
