@@ -2,7 +2,7 @@
 """Build the minimal Apple Device Tree that the MT6781 xnu needs to boot.
 
 Only what the early boot path actually reads (see NOTES.md); every MMIO
-address comes from the sweet live FDT. Usage:  mkadt.py OUT.adt [--dump] [--qemu] [--highmem] [--viva|--spaced [--ufs] [--haptics|--audio] [--torch] [--camera] [--resize] [--bluetooth]] [--canvas=WxH]
+address comes from the sweet live FDT. Usage:  mkadt.py OUT.adt [--dump] [--qemu] [--highmem] [--viva|--spaced [--ufs] [--haptics|--audio] [--torch] [--camera|--cam-buses] [--resize] [--bluetooth]] [--canvas=WxH]
 """
 import hashlib, os, struct, sys
 
@@ -256,7 +256,8 @@ def mapple_devices(ph, phandle, gic_ph, ecid):
     ]
 
 
-def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=False, bluetooth=False):
+def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=False, bluetooth=False,
+                   cam_buses=False):
     """realme 8i /arm-io devices: viva's MT6781 blocks, its own keys and touch screen; nothing for chips it lacks."""
     io = lambda pa, size: u64(pa - SOC_BASE, size)
     eint_ph = next(phandle)
@@ -339,9 +340,11 @@ def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=F
         # --camera: libMobileGestalt's rear-facing-camera and still-camera are /arm-io/isp's camera-rear (any value);
         # the camera itself is mapple-captured's.
         node('isp', [ph(), ('camera-rear', u32(1))]),
-    ] + [
-        # and the camera's buses (bsd/dev/mtk_cam.c, by bus number): I2C2 for its LDO chip (0x29), I2C4 for the rear
-        # sensor, its VCM and EEPROM; the live DT's i2c2 SPI 107 and i2c4 SPI 109, gate bits 2 and 4, clock-div 5.
+    ] if camera else []) + ([
+        # --camera or --cam-buses: the camera's buses (bsd/dev/mtk_cam.c, by bus number): I2C2 for its LDO chip
+        # (0x29), I2C4 for the rear sensor, its VCM and EEPROM, I2C8 for the macro (GC02M1) and the front sensor; the
+        # live DT's i2c2 SPI 107, i2c4 SPI 109 and i2c8 SPI 111, gate bits 2, 4 and 8 (clk-mt6781.c imp_ap_i2c*),
+        # clock-div 5.
         node(f'i2c{n}', [
             ph(),
             ('compatible', cstr('mediatek,mt6781-i2c')),
@@ -354,8 +357,8 @@ def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=F
             ('source-clock', u32(124800000)),
             ('clock-div', u32(5)),
             ('ext-time-config', u32(0x1801)),
-        ]) for n, base, irq in ((2, 0x11009000, 107), (4, 0x11011000, 109))
-    ] if camera else []) + [
+        ]) for n, base, irq in ((2, 0x11009000, 107), (4, 0x11011000, 109), (8, 0x11005000, 111))
+    ] if camera or cam_buses else []) + [
         # ILI7807S touch (iokit/Kernel/arm/hid/ILI7807S.cpp): SPI4's pins by hand, a report per low pulse on
         # EINT 12; firmware sent by mtkloader before the shim (mp_ili_fw= for sending it again).
         node('touch', [
@@ -407,7 +410,7 @@ def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=F
 
 
 def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, spaced=False, audio=False, haptics=False,
-          torch=False, camera=False, resize=False, bluetooth=False):
+          torch=False, camera=False, resize=False, bluetooth=False, cam_buses=False):
     """qemu=True: same tree, but with QEMU virt's GIC addresses and CNTFRQ (tools/qemu-sweet.py).
     viva=True: Redmi Note 11 Pro 4G addresses. Without mapple_ufs there is no UFS node, so the
     kernel never touches storage; with it the kernel drives the MediaTek host LK left running."""
@@ -550,7 +553,7 @@ def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, sp
             ('compatible', cstr('mapple,display')),
             ('canvas-width', u32(CANVAS[0])),
             ('canvas-height', u32(CANVAS[1])),
-        ])] + (spaced_devices(ph, phandle, gic_ph, ecid, audio, torch, camera, bluetooth) if spaced else mapple_devices(ph, phandle, gic_ph, ecid) if viva else []))
+        ])] + (spaced_devices(ph, phandle, gic_ph, ecid, audio, torch, camera, bluetooth, cam_buses) if spaced else mapple_devices(ph, phandle, gic_ph, ecid) if viva else []))
 
     fbcon = node('mapple-fbcon', [
         ph(),
@@ -637,7 +640,8 @@ if __name__ == '__main__':
     root = build(qemu='--qemu' in sys.argv, highmem='--highmem' in sys.argv, viva='--viva' in sys.argv,
                  mapple_ufs='--ufs' in sys.argv, spaced='--spaced' in sys.argv, audio='--audio' in sys.argv,
                  haptics='--haptics' in sys.argv, torch='--torch' in sys.argv, camera='--camera' in sys.argv,
-                 resize='--resize' in sys.argv, bluetooth='--bluetooth' in sys.argv)
+                 resize='--resize' in sys.argv, bluetooth='--bluetooth' in sys.argv,
+                 cam_buses='--cam-buses' in sys.argv)
     blob = adt.serialize(root)
     open(sys.argv[1], 'wb').write(blob)
     if '--dump' in sys.argv:
