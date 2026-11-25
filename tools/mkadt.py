@@ -344,10 +344,11 @@ def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=F
         # --camera or --cam-buses: the camera's buses (bsd/dev/mtk_cam.c, by bus number): I2C2 for its LDO chip
         # (0x29), I2C4 for the rear sensor, its VCM and EEPROM, I2C8 for the macro (GC02M1) and the front sensor; the
         # live DT's i2c2 SPI 107, i2c4 SPI 109 and i2c8 SPI 111, gate bits 2, 4 and 8 (clk-mt6781.c imp_ap_i2c*),
-        # clock-div 5.
+        # clock-div 5. mp-gate: MTKI2C starts the bus only with that boot-arg set (the buses stay closed otherwise).
         node(f'i2c{n}', [
             ph(),
             ('compatible', cstr('mediatek,mt6781-i2c')),
+            ('mp-gate', cstr('mp_cam_steps')),
             ('reg', io(base, 0x1000) + io(0x11017000, 0x1000)),
             ('interrupt-parent', u32(gic_ph)),
             ('interrupts', spi(irq, IRQ_LEVEL_HIGH)),
