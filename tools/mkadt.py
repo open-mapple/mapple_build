@@ -411,7 +411,7 @@ def spaced_devices(ph, phandle, gic_ph, ecid, audio=False, torch=False, camera=F
 
 
 def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, spaced=False, audio=False, haptics=False,
-          torch=False, camera=False, resize=False, bluetooth=False, cam_buses=False):
+          torch=False, camera=False, resize=False, bluetooth=False, cam_buses=False, baseband=False):
     """qemu=True: same tree, but with QEMU virt's GIC addresses and CNTFRQ (tools/qemu-sweet.py).
     viva=True: Redmi Note 11 Pro 4G addresses. Without mapple_ufs there is no UFS node, so the
     kernel never touches storage; with it the kernel drives the MediaTek host LK left running."""
@@ -607,6 +607,11 @@ def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, sp
     # true, which shows the Control Center and lock-screen torch buttons.
     camera = [node('camera', [ph(), ('flash', u32(1))])] if torch else []
     product = [node('product', [ph()] + product_props, haptics + camera)] if product_props else []
+    # --baseband: MobileGestalt's HasBaseband, and cellular-data with it, only ask for a node named "baseband"
+    # (deviceTreeNodeIsPresent:withExactName:, no class). That shows the Cellular pane and the Control Center tile;
+    # our telephonyd answers them. Nothing else of the iPad's /baseband: no compatible (no driver matches), no
+    # GPIO/PMU/PCIe functions, no device-imei placeholders, no Baseband-Data volume in the fstab.
+    bb = [node('baseband', [ph()])] if baseband else []
 
     # What About shows (MobileGestalt): model-number + region-info, regulatory-model-number, /product product-name.
     # serial-number is a placeholder the shim overwrites at each boot with LK's androidboot.serialno.
@@ -630,7 +635,7 @@ def build(seed=None, qemu=False, highmem=False, viva=False, mapple_ufs=False, sp
         ('manufacturer', cstr('Apple Inc.')),
         ('#address-cells', u32(2)),
         ('#size-cells', u32(2)),
-    ] + identity, [chosen, defaults, cpus, arm_io, fbcon, buttons, pram] + product + ([ufs] if (mapple_ufs if viva else not qemu) else []))
+    ] + identity, [chosen, defaults, cpus, arm_io, fbcon, buttons, pram] + product + bb + ([ufs] if (mapple_ufs if viva else not qemu) else []))
 
 
 if __name__ == '__main__':
@@ -642,7 +647,7 @@ if __name__ == '__main__':
                  mapple_ufs='--ufs' in sys.argv, spaced='--spaced' in sys.argv, audio='--audio' in sys.argv,
                  haptics='--haptics' in sys.argv, torch='--torch' in sys.argv, camera='--camera' in sys.argv,
                  resize='--resize' in sys.argv, bluetooth='--bluetooth' in sys.argv,
-                 cam_buses='--cam-buses' in sys.argv)
+                 cam_buses='--cam-buses' in sys.argv, baseband='--baseband' in sys.argv)
     blob = adt.serialize(root)
     open(sys.argv[1], 'wb').write(blob)
     if '--dump' in sys.argv:
