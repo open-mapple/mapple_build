@@ -24,6 +24,8 @@ screen (image versions v8-v14 in NOTES.md):
                   LaunchDaemons, when their programs are in the root
   containers      /private/var/containers/{Bundle,Data/System,Shared/SystemGroup,Temp}
                   (on iOS they live on the data volume)
+  Camera.app      with our camera (mka CAPD=1): from staged_system_apps to
+                  /Applications, its placeholder removed
   migration       DataMigration runs once at the first boot with only
                   SystemAppMigrator (the 32 apps staged in /private/var
                   installed; the other migrators in DataClassMigrators.disabled:
@@ -304,6 +306,24 @@ def audio(root, plugin):
         print('StartRecorderServer off', os.path.relpath(conf, root))
 
 
+def camera_app(root):
+    # iPadOS 18's Camera.app is a staged system app (/private/var/staged_system_apps, a placeholder in
+    # System/Library/AppPlaceholders) that SystemAppMigrator installs at the first boot, or skips (it did on our
+    # roots). A root with our camera (mka CAPD=1) gets it where iOS 16 has it, in /Applications, and no placeholder,
+    # so the migrator has nothing of it to skip or demote.
+    if os.path.exists(os.path.join(root, CAPTURED.lstrip('/'))) or \
+            not os.path.exists(os.path.join(root, CAPTURE_DYLIB.lstrip('/'))):
+        return
+    staged = os.path.join(root, 'private/var/staged_system_apps/Camera.app')
+    app = os.path.join(root, 'Applications/Camera.app')
+    if os.path.isdir(staged) and not os.path.exists(app):
+        shutil.move(staged, app)
+    placeholder = os.path.join(root, 'System/Library/AppPlaceholders/Camera.app')
+    if os.path.isdir(placeholder):
+        shutil.rmtree(placeholder)
+    print('camera app:', 'in /Applications' if os.path.isdir(app) else 'NOT FOUND')
+
+
 def migration(root):
     merge_pref(root, 'com.apple.migration', {
         'DMUserDataDisposition': {'SyntheticDidUpgrade': False, 'buildVersion': BUILD}})
@@ -493,6 +513,7 @@ def main():
     containers(root)
     activation(root)
     audio(root, conf.get('audio') == '1')
+    camera_app(root)
     migration(root)
     event_timing(root)
     cellular_strings(root)

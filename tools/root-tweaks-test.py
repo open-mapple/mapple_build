@@ -47,4 +47,22 @@ assert any(j['Label'] == 'org.openmapple.mapple-captured' for j in jobs.values()
 jobs = capture_jobs([rt.CAPTURE_DYLIB])
 assert jobs['/b.plist']['MachServices']['#Then'] == {n: True for n in rt.CAPTURE_SERVICES}, jobs['/b.plist']
 assert jobs['/a.plist']['MachServices'] == {} and len(jobs) == 2
+
+
+def camera_layout(files):
+    with tempfile.TemporaryDirectory() as root:
+        for f in files:
+            os.makedirs(os.path.join(root, os.path.dirname(f.lstrip('/'))), exist_ok=True)
+            open(os.path.join(root, f.lstrip('/')), 'wb').close()
+        for d in ('private/var/staged_system_apps/Camera.app', 'System/Library/AppPlaceholders/Camera.app'):
+            os.makedirs(os.path.join(root, d))
+            open(os.path.join(root, d, 'Info.plist'), 'wb').close()
+        rt.camera_app(root)
+        return [d for d in ('Applications/Camera.app', 'private/var/staged_system_apps/Camera.app',
+                            'System/Library/AppPlaceholders/Camera.app') if os.path.isdir(os.path.join(root, d))]
+
+
+assert camera_layout([rt.CAPTURE_DYLIB]) == ['Applications/Camera.app']
+assert camera_layout([rt.CAPTURE_DYLIB, rt.CAPTURED]) == ['private/var/staged_system_apps/Camera.app',
+                                                          'System/Library/AppPlaceholders/Camera.app']
 print('root-tweaks-test: ok')
