@@ -57,12 +57,18 @@ def camera_layout(files):
         for d in ('private/var/staged_system_apps/Camera.app', 'System/Library/AppPlaceholders/Camera.app'):
             os.makedirs(os.path.join(root, d))
             open(os.path.join(root, d, 'Info.plist'), 'wb').close()
+        cmc = 'System/Library/PrivateFrameworks/CMCapture.framework/'
+        for m in ('J171', 'J172'):
+            os.makedirs(os.path.join(root, cmc + m))
+            open(os.path.join(root, cmc + m, 'AVCaptureSession.plist'), 'wb').close()
         rt.camera_app(root)
         return [d for d in ('Applications/Camera.app', 'private/var/staged_system_apps/Camera.app',
-                            'System/Library/AppPlaceholders/Camera.app') if os.path.isdir(os.path.join(root, d))]
+                            'System/Library/AppPlaceholders/Camera.app', cmc + 'D321/AVCaptureSession.plist')
+                if os.path.exists(os.path.join(root, d))]
 
 
-assert camera_layout([rt.CAPTURE_DYLIB]) == ['Applications/Camera.app']
+assert camera_layout([rt.CAPTURE_DYLIB]) == ['Applications/Camera.app',
+                                             'System/Library/PrivateFrameworks/CMCapture.framework/D321/AVCaptureSession.plist']
 assert camera_layout([rt.CAPTURE_DYLIB, rt.CAPTURED]) == ['private/var/staged_system_apps/Camera.app',
                                                           'System/Library/AppPlaceholders/Camera.app']
 print('root-tweaks-test: ok')

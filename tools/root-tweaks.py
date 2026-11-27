@@ -25,7 +25,8 @@ screen (image versions v8-v14 in NOTES.md):
   containers      /private/var/containers/{Bundle,Data/System,Shared/SystemGroup,Temp}
                   (on iOS they live on the data volume)
   Camera.app      with our camera (mka CAPD=1): from staged_system_apps to
-                  /Applications, its placeholder removed
+                  /Applications, its placeholder removed; CMCapture's J171
+                  folder copied as D321
   migration       DataMigration runs once at the first boot with only
                   SystemAppMigrator (the 32 apps staged in /private/var
                   installed; the other migrators in DataClassMigrators.disabled:
@@ -322,6 +323,13 @@ def camera_app(root):
     if os.path.isdir(placeholder):
         shutil.rmtree(placeholder)
     print('camera app:', 'in /Applications' if os.path.isdir(app) else 'NOT FOUND')
+    # CMCapture reads its devices and formats (AVCaptureSession.plist, CameraSetup.plist) from a folder named by
+    # hw.model without its AP (D321); an iPadOS root has only its iPads' (J171, J172, the same files).
+    cmc = os.path.join(root, 'System/Library/PrivateFrameworks/CMCapture.framework')
+    src = sorted(glob.glob(os.path.join(cmc, 'J*')))
+    if src and not os.path.exists(os.path.join(cmc, 'D321')):
+        shutil.copytree(src[0], os.path.join(cmc, 'D321'))
+        print('camera: CMCapture %s as D321' % os.path.basename(src[0]))
 
 
 def migration(root):
