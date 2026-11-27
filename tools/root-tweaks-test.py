@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """root-tweaks.py's camera_encoding() on a scratch root, as an ordinary user (ownership not checked):
-the CoreMedia feature-flag override and Camera's Formats, written once and kept when run again.
+the CoreMedia feature-flag override and Camera's Formats, written once and kept when run again. Then where
+launchd() puts the capture services: with mapple-captured to it; with only capture.dylib (mka CAPD=1) left with
+cameracaptured; mediaserverd never keeps them.
   python3 tools/root-tweaks-test.py"""
 import importlib.util, os, plistlib, tempfile
 
@@ -21,4 +23,28 @@ with tempfile.TemporaryDirectory() as root:
     camera = plistlib.load(open(os.path.join(prefs, 'com.apple.camera.plist'), 'rb'))
     assert flags == {'SeparateCodecProcess_Encode': {'Enabled': False}}, flags
     assert camera == {'CAMUserPreferenceCaptureEncodingBehavior': 1, 'Other': 7}, camera
+
+
+def capture_jobs(files):
+    with tempfile.TemporaryDirectory() as root:
+        os.makedirs(os.path.join(root, 'System/Library/xpc'))
+        os.makedirs(os.path.join(root, 'private/var/mobile/Library/Preferences'))
+        for f in files:
+            os.makedirs(os.path.dirname(os.path.join(root, f.lstrip('/'))), exist_ok=True)
+            open(os.path.join(root, f.lstrip('/')), 'wb').close()
+        jobs = {'/a.plist': {'Label': 'com.apple.mediaserverd', 'MachServices': {rt.CAPTURE_SERVICES[0]: True}},
+                '/b.plist': {'Label': 'com.apple.cameracaptured',
+                             'MachServices': {'#Then': {n: True for n in rt.CAPTURE_SERVICES}, 'other': True}}}
+        with open(os.path.join(root, 'System/Library/xpc/launchd.plist'), 'wb') as f:
+            plistlib.dump({'LaunchDaemons': jobs}, f)
+        rt.launchd(root, False)
+        return plistlib.load(open(os.path.join(root, 'System/Library/xpc/launchd.plist'), 'rb'))['LaunchDaemons']
+
+
+jobs = capture_jobs([rt.CAPTURED, rt.CAPTURE_DYLIB])
+assert jobs['/b.plist']['MachServices'] == {'#Then': {}, 'other': True} and jobs['/a.plist']['MachServices'] == {}
+assert any(j['Label'] == 'org.openmapple.mapple-captured' for j in jobs.values())
+jobs = capture_jobs([rt.CAPTURE_DYLIB])
+assert jobs['/b.plist']['MachServices']['#Then'] == {n: True for n in rt.CAPTURE_SERVICES}, jobs['/b.plist']
+assert jobs['/a.plist']['MachServices'] == {} and len(jobs) == 2
 print('root-tweaks-test: ok')

@@ -89,6 +89,7 @@ launchd_add = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(launchd_add)
 
 CAPTURED = '/usr/libexec/mapple-captured'
+CAPTURE_DYLIB = '/usr/lib/mapple/capture.dylib'
 NANOREGISTRY = '/usr/libexec/mapple-nanoregistry'
 NANOREGISTRY_SERVICES = ('com.apple.nano.nanoregistry.paireddeviceregistry', 'com.apple.nanoregistry.versionrequest',
                          'com.apple.nanoregistry.termsacknowledgementregistry')
@@ -132,14 +133,17 @@ def launchd(root, bluetooth):
     # (SpringBoard's torch and mic indicator) waits on them with no timeout. They go to our stand-in
     # (mapple/userland tools/mapple-captured: the torch, no cameras) when the root has it; without it a lookup fails.
     # iOS 18 moved them to cameracaptured, inside a feature-flag block ("#Then"); while it holds them the stand-in
-    # never starts and the torch button stays off.
+    # never starts and the torch button stays off. A root with our camera library and no stand-in (mka CAPD=1) leaves
+    # them with cameracaptured, which then has our camera (with mp_capd=1).
+    standin = os.path.exists(os.path.join(root, CAPTURED.lstrip('/')))
+    ourcam = not standin and os.path.exists(os.path.join(root, CAPTURE_DYLIB.lstrip('/')))
     for job in jobs.values():
-        if job.get('Label') in ('com.apple.mediaserverd', 'com.apple.cameracaptured'):
+        if job.get('Label') == 'com.apple.mediaserverd' or (job.get('Label') == 'com.apple.cameracaptured' and
+                                                            not ourcam):
             services = job.get('MachServices', {})
             for name in CAPTURE_SERVICES:
                 services.pop(name, None)
                 services.get('#Then', {}).pop(name, None)
-    standin = os.path.exists(os.path.join(root, CAPTURED.lstrip('/')))
     if standin:
         jobs['/System/Library/LaunchDaemons/org.openmapple.mapple-captured.plist'] = launchd_add.check({
             'Label': 'org.openmapple.mapple-captured',
@@ -177,7 +181,7 @@ def launchd(root, bluetooth):
                 cellular.append(label)
     save(path, plist, st.st_uid, st.st_gid, st.st_mode & 0o7777)
     print(f'launchd.plist: {renamed} _PanicOnCrash renamed, {len(removed)} jobs removed, capture services to '
-          f'{"mapple-captured" if standin else "nobody"}, paired-watch registry '
+          f'{"mapple-captured" if standin else "cameracaptured" if ourcam else "nobody"}, paired-watch registry '
           f'{"to mapple-nanoregistry" if registry else "left"}, cellular jobs: {", ".join(cellular) or "none"}')
     # launchd's per-model jetsam table; without an entry a daemon gets a few MB
     # launchd reads its jetsam table by hw.targettype (D321, the iPhone XS presentation); an iPadOS root ships only its
@@ -217,7 +221,7 @@ def launchd(root, bluetooth):
             continue
         save(path, data, st.st_uid, st.st_gid, st.st_mode & 0o7777)
         print('jetsam: our daemons in', os.path.basename(path))
-    if standin:
+    if standin or ourcam:
         merge_pref(root, 'com.apple.avfoundation', {'avcapture_pardon_api_violations': 1})
 
 

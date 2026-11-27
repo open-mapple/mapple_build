@@ -7,6 +7,8 @@
 #   ANDROID_BOOT=path  a backup of your phone's boot partition: bootimage chains the loader in front of it
 #   KERNEL=path        a kernel already built (skips the kernel build)
 #   CELLULAR=1         the modem's user space and the Phone and Messages apps in the root (off until the modem registers)
+#   CAPD=1             the camera in cameracaptured (boot with mp_capd=1): no mapple-captured, cameracaptured keeps its
+#                      capture services and the torch goes through our camera
 #   TOUCH_FW=path      the phone's FW_NF_ILI7807S_*.bin into the payload (item ilifw); the zip's products otherwise
 #                      read it from the tail area, where the zip puts it; the development layout takes fw-touch/'s
 #   XCODE15_DEVELOPER_DIR=path  Xcode 15.4's Developer directory, if Spotlight can't find it
@@ -257,7 +259,7 @@ step_userland() {
 		"$R/private/var/root/mapple-dev"
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/tools/mappled/build.sh" "$OBJ/userland/mappled" >/dev/null
 	mkdir -p "$R/usr/libexec"
-	install -m 755 "$OBJ/userland/mapple-captured" "$R/usr/libexec/"	# the torch and camera, both variants
+	[ "${CAPD:-0}" = 1 ] || install -m 755 "$OBJ/userland/mapple-captured" "$R/usr/libexec/"	# the torch and camera, both variants
 	install -m 755 "$OBJ/userland/mapple-nanoregistry" "$R/usr/libexec/"	# the empty paired-watch registry, both
 	# OpenH264 (pinned in common.conf) for the camera's H.264 encoder, built once
 	if [ ! -f "$OBJ/openh264/lib/libopenh264.a" ]; then
