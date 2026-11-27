@@ -50,6 +50,10 @@ screen (image versions v8-v14 in NOTES.md):
                   the mobile user
   camera          CoreMedia's SeparateCodecProcess_Encode off (video encodes in
                   the calling process); Camera's Formats Most Compatible (JPEG)
+  cellular text   SettingsCellularUI's tables as <lang>.lproj/<Table>.strings (new
+                  folders where missing) from their loctables' ~iphone, else
+                  ~ipad, entries (the plain ones are the keys themselves); the
+                  loctables untouched
 """
 import glob, importlib.util, os, plistlib, shutil, sys
 
@@ -362,6 +366,47 @@ def event_timing(root):
         print('event timing: %s as %s' % (os.path.basename(src[0]), os.path.basename(dst)))
 
 
+def cellular_strings(root):
+    # SettingsCellularUI's Cellular and Aries tables carry their text only under "<lang>~iphone" or "<lang>~ipad" (the
+    # iPad root's); the plain "<lang>" entries map each key to itself, so the presented iPhone, which looks up ~iphone,
+    # shows "CELLULAR_TITLE". A <lang>.lproj/<Table>.strings beside the loctable is used instead of it, so each gets one
+    # built from the loctable's own entries (~iphone, else ~ipad, over the plain ones). The loctables stay as they are.
+    d = os.path.join(root, 'System/Library/PrivateFrameworks/SettingsCellularUI.framework')
+    if not os.path.isdir(d):
+        return
+    fw = os.stat(d)
+    for path in sorted(glob.glob(os.path.join(d, '*.loctable'))):
+        table = os.path.basename(path)[:-len('.loctable')]
+        before = open(path, 'rb').read()
+        try:
+            lt = plistlib.loads(before)
+        except plistlib.InvalidFileException:
+            continue
+        langs = sorted({k.rsplit('~', 1)[0] for k in lt if k.endswith(('~iphone', '~ipad'))})
+        n = 0
+        for lang in langs:
+            variant = lt.get(lang + '~iphone') or lt.get(lang + '~ipad')
+            if not isinstance(variant, dict):
+                continue
+            lproj = os.path.join(d, lang + '.lproj')
+            dst = os.path.join(lproj, table + '.strings')
+            if os.path.exists(dst):
+                continue
+            if not os.path.isdir(lproj):
+                os.mkdir(lproj)
+                os.chown(lproj, fw.st_uid, fw.st_gid)
+                os.chmod(lproj, 0o755)
+            strings = dict(lt.get(lang) or {})
+            strings.update(variant)
+            st = os.stat(path)
+            save(dst, strings, st.st_uid, st.st_gid, 0o644)
+            n += 1
+        if open(path, 'rb').read() != before:
+            sys.exit('cellular strings: %s changed' % os.path.basename(path))
+        if n:
+            print('cellular strings: %s for %d languages' % (table, n))
+
+
 def boot_logo(root):
     # ProgressUI asks UIKit for "apple-logo" and "apple-logo-black"; an iPadOS root has them only as ~ipad, which an
     # iPhone presentation never matches, so the boot and migration screens show the bar alone. The iPad art under the
@@ -448,6 +493,7 @@ def main():
     audio(root, conf.get('audio') == '1')
     migration(root)
     event_timing(root)
+    cellular_strings(root)
     boot_logo(root)
     wallpapers(root)
     camera_encoding(root)
