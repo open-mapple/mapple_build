@@ -7,8 +7,9 @@
 #   ANDROID_BOOT=path  a backup of your phone's boot partition: bootimage chains the loader in front of it
 #   KERNEL=path        a kernel already built (skips the kernel build)
 #   CELLULAR=1         the modem's user space and the Phone and Messages apps in the root (off until the modem registers)
-#   CAPD=1             the camera in cameracaptured (boot with mp_capd=1): no mapple-captured, cameracaptured keeps its
-#                      capture services and the torch goes through our camera
+#   CAPD=0             mapple-captured for the torch, without the camera. The default, CAPD=1, is the camera in
+#                      cameracaptured (boot with mp_capd=1): no mapple-captured, cameracaptured keeps its capture
+#                      services and the torch goes through our camera
 #   TOUCH_FW=path      the phone's FW_NF_ILI7807S_*.bin into the payload (item ilifw); the zip's products otherwise
 #                      read it from the tail area, where the zip puts it; the development layout takes fw-touch/'s
 #   XCODE15_DEVELOPER_DIR=path  Xcode 15.4's Developer directory, if Spotlight can't find it
@@ -259,7 +260,7 @@ step_userland() {
 		"$R/private/var/root/mapple-dev"
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/tools/mappled/build.sh" "$OBJ/userland/mappled" >/dev/null
 	mkdir -p "$R/usr/libexec"
-	[ "${CAPD:-0}" = 1 ] || install -m 755 "$OBJ/userland/mapple-captured" "$R/usr/libexec/"	# the torch and camera, both variants
+	[ "${CAPD:-1}" = 1 ] || install -m 755 "$OBJ/userland/mapple-captured" "$R/usr/libexec/"	# the torch and camera, both variants
 	install -m 755 "$OBJ/userland/mapple-nanoregistry" "$R/usr/libexec/"	# the empty paired-watch registry, both
 	# OpenH264 (pinned in common.conf) for the camera's H.264 encoder, built once
 	if [ ! -f "$OBJ/openh264/lib/libopenh264.a" ]; then
@@ -272,6 +273,9 @@ step_userland() {
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/camera/build.sh" "$OBJ/camera" "$OBJ/openh264/lib" >/dev/null
 	mkdir -p "$R/usr/lib/mapple"
 	install -m 755 "$OBJ/camera/capture.dylib" "$R/usr/lib/mapple/"	# the camera in cameracaptured, with mp_capd=1
+	# PosterBoard's gallery cells as still images, through the tweak loader (mp_inject=1)
+	rm -rf "$R/private/var/jb/usr/lib/TweakInject"
+	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/staticgallery/build.sh" "$R/private/var/jb/usr/lib/TweakInject" >/dev/null
 	[ "$TARGET_BUILD_VARIANT" = userdebug ] || return 0
 	mkdir -p "$R/private/var/root/mapple-dev"
 	cp "$OBJ/userland/mappled" "$R/usr/libexec/"
@@ -279,14 +283,15 @@ step_userland() {
 }
 
 # CELLULAR=1: the modem's user space and the Phone and Messages apps in the root (mdinit, the radio plug-in, telephonyd,
-# callprovider, Phone.app, SMS.app, and their launchd jobs staged in LaunchDaemons for root-tweaks.py to add), from
-# hardware/mediatek/telephony and mapple/telephony (the manifest's cellular group). Off by default: until the modem
+# callprovider, the commcenter stand-in, Phone.app, SMS.app, and their launchd jobs staged in LaunchDaemons for
+# root-tweaks.py to add), from hardware/mediatek/telephony and mapple/telephony (the manifest's cellular group). Off by default: until the modem
 # registers, the root has none of it. The modem itself starts only with the kernel's mp_md_steps.
 step_cellular() {
 	local R=$OUT/root C=$OBJ/cellular H=$TOP/hardware/mediatek/telephony T=$TOP/mapple/telephony a x
-	rm -rf "$R/usr/libexec/mdinit" "$R/usr/libexec/telephonyd" "$R/usr/libexec/callprovider" "$R/usr/lib/telephony" \
+	rm -rf "$R/usr/libexec/mdinit" "$R/usr/libexec/telephonyd" "$R/usr/libexec/callprovider" "$R/usr/libexec/commcenter" \
+		"$R/usr/lib/telephony" \
 		"$R/Applications/Phone.app" "$R/Applications/SMS.app" \
-		"$R"/System/Library/LaunchDaemons/org.openmapple.{mdinit,telephonyd,callprovider}.plist
+		"$R"/System/Library/LaunchDaemons/org.openmapple.{mdinit,telephonyd,callprovider,commcenter}.plist
 	[ "${CELLULAR:-0}" = 1 ] || return 0
 	[ -d "$H" ] && [ -d "$T" ] || { echo "mka: CELLULAR=1 needs hardware/mediatek/telephony and mapple/telephony (repo init ... -g default,cellular)" >&2; exit 1; }
 	rm -rf "$C"; mkdir -p "$C"
@@ -296,7 +301,8 @@ step_cellular() {
 	DEVELOPER_DIR=$X15 bash "$T/app/build.sh" "$C" >/dev/null
 	[ ! -d "$T/phone" ] || DEVELOPER_DIR=$X15 bash "$T/phone/build.sh" "$C" >/dev/null	# our Phone.app, until the line dropped it
 	mkdir -p "$R/usr/libexec" "$R/usr/lib/telephony" "$R/Applications" "$R/System/Library/LaunchDaemons"
-	install -m 755 "$C/mdinit" "$C/telephonyd" "$C/callprovider" "$R/usr/libexec/"
+	DEVELOPER_DIR=$X15 bash "$T/commcenter/build.sh" "$C" >/dev/null
+	install -m 755 "$C/mdinit" "$C/telephonyd" "$C/callprovider" "$C/commcenter" "$R/usr/libexec/"
 	install -m 644 "$C/libril-mediatek.dylib" "$R/usr/lib/telephony/"
 	# the apps as Mapple.app is copied: the tree, the executable 755, the rest 644
 	for a in Phone SMS; do
@@ -307,7 +313,8 @@ step_cellular() {
 		chmod 755 "$R/Applications/$a.app/$x"
 	done
 	install -m 644 "$H/mdinit/org.openmapple.mdinit.plist" "$T/telephonyd/org.openmapple.telephonyd.plist" \
-		"$T/callprovider/org.openmapple.callprovider.plist" "$R/System/Library/LaunchDaemons/"
+		"$T/callprovider/org.openmapple.callprovider.plist" "$T/commcenter/org.openmapple.commcenter.plist" \
+		"$R/System/Library/LaunchDaemons/"
 	say "cellular: mdinit, libril-mediatek, telephonyd, callprovider, the apps there are and their jobs in the root"
 }
 
