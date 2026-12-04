@@ -74,8 +74,9 @@ fetch() {
 }
 
 SOC=$(conf soc "$DEV/device.conf")
-# Xcode 16.2 builds the kernel (its iig); Xcode 15.4 builds the phone's programs (its iOS 17.5 SDK); the loader, the
-# shim and Mesa's host tools use the usual Xcode. xcode-select is left alone.
+# Xcode 16.2 builds the kernel (its iig); Xcode 15.4 builds the phone's programs (its iOS 17.5 SDK) unless the line
+# pins another (phone_xcode below); the loader, the shim and Mesa's host tools use the usual Xcode. xcode-select is
+# left alone.
 [ -n "${XCODE15_DEVELOPER_DIR:-}" ] || XCODE15_DEVELOPER_DIR=$(mdfind 'kMDItemCFBundleIdentifier == "com.apple.dt.Xcode" && kMDItemVersion == "15.4"' | head -1)/Contents/Developer
 X15=$XCODE15_DEVELOPER_DIR
 [ "$(DEVELOPER_DIR=$X15 xcrun --find iig 2>/dev/null)" = "$X15/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig" ] ||
@@ -84,6 +85,14 @@ X15=$XCODE15_DEVELOPER_DIR
 X16=$XCODE16_DEVELOPER_DIR
 [ "$(DEVELOPER_DIR=$X16 xcrun --find iig 2>/dev/null)" = "$X16/Toolchains/XcodeDefault.xctoolchain/usr/bin/iig" ] ||
 	{ echo "mka: needs Xcode 16.2 (beside your usual Xcode is fine): XCODE16_DEVELOPER_DIR=/path/to/Xcode-16.2.app/Contents/Developer" >&2; exit 1; }
+# A line whose common.conf pins phone_xcode (VERSION BUILD) builds the phone's programs with that Xcode instead of 15.4
+px=$(conf phone_xcode "$COMMON_CONF")
+if [ -n "$px" ]; then
+	[ -n "${PHONE_XCODE_DEVELOPER_DIR:-}" ] || PHONE_XCODE_DEVELOPER_DIR=$(mdfind "kMDItemCFBundleIdentifier == \"com.apple.dt.Xcode\" && kMDItemVersion == \"${px% *}\"" | head -1)/Contents/Developer
+	X15=$PHONE_XCODE_DEVELOPER_DIR
+	[ "$(DEVELOPER_DIR=$X15 xcodebuild -version 2>/dev/null | tr '\n' ' ')" = "Xcode ${px% *} Build version ${px#* } " ] ||
+		{ echo "mka: needs Xcode $px for the phone's programs (common.conf phone_xcode): PHONE_XCODE_DEVELOPER_DIR=/path/to/Xcode.app/Contents/Developer" >&2; exit 1; }
+fi
 
 # The iPhone XS's device tree, range-fetched from its IPSW (never kept in a repository), and the loader's font.
 step_headers() {
@@ -263,16 +272,18 @@ step_userland() {
 	[ "${CAPD:-1}" = 1 ] || install -m 755 "$OBJ/userland/mapple-captured" "$R/usr/libexec/"	# the torch and camera, both variants
 	install -m 755 "$OBJ/userland/mapple-nanoregistry" "$R/usr/libexec/"	# the empty paired-watch registry, both
 	# OpenH264 (pinned in common.conf) for the camera's H.264 encoder, built once
-	if [ ! -f "$OBJ/openh264/lib/libopenh264.a" ]; then
+	if [ ! -f "$OBJ/openh264/lib/libopenh264.a" ] || [ "$(cat "$OBJ/openh264/xcode" 2>/dev/null)" != "$X15" ]; then
 		rm -rf "$OBJ/openh264"; mkdir -p "$OBJ/openh264"
 		tar -xzf "$(fetch openh264)" -C "$OBJ/openh264"
 		mv "$OBJ"/openh264/openh264-* "$OBJ/openh264/lib"
 		(cd "$OBJ/openh264/lib" && DEVELOPER_DIR=$X15 make -j8 OS=ios ARCH=arm64 SDK_MIN=16.0 \
 			SDKROOT="$(DEVELOPER_DIR=$X15 xcrun --sdk iphoneos --show-sdk-path)" libopenh264.a >/dev/null)
+		echo "$X15" > "$OBJ/openh264/xcode"
 	fi
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/camera/build.sh" "$OBJ/camera" "$OBJ/openh264/lib" >/dev/null
 	mkdir -p "$R/usr/lib/mapple"
 	install -m 755 "$OBJ/camera/capture.dylib" "$R/usr/lib/mapple/"	# the camera in cameracaptured, with mp_capd=1
+	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/bluetool/build.sh" "$R/usr/lib/mapple" >/dev/null	# BlueTool's, mp_bluetool=1
 	# PosterBoard's gallery cells as still images, through the tweak loader (mp_inject=1)
 	rm -rf "$R/private/var/jb/usr/lib/TweakInject"
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/staticgallery/build.sh" "$R/private/var/jb/usr/lib/TweakInject" >/dev/null
@@ -284,14 +295,17 @@ step_userland() {
 
 # CELLULAR=1: the modem's user space and the Phone and Messages apps in the root (mdinit, the radio plug-in, telephonyd,
 # callprovider, the commcenter stand-in, Phone.app, SMS.app, and their launchd jobs staged in LaunchDaemons for
-# root-tweaks.py to add), from hardware/mediatek/telephony and mapple/telephony (the manifest's cellular group). Off by default: until the modem
-# registers, the root has none of it. The modem itself starts only with the kernel's mp_md_steps.
+# root-tweaks.py to add), from hardware/mediatek/telephony and mapple/telephony (the manifest's cellular group), with
+# imcbd (the modem's IMS control channel) and the env device.conf gives telephonyd's and commcenter's jobs. Off by
+# default: until the modem registers, the root has none of it. The modem itself starts only with the kernel's
+# mp_md_steps.
 step_cellular() {
 	local R=$OUT/root C=$OBJ/cellular H=$TOP/hardware/mediatek/telephony T=$TOP/mapple/telephony a x
-	rm -rf "$R/usr/libexec/mdinit" "$R/usr/libexec/telephonyd" "$R/usr/libexec/callprovider" "$R/usr/libexec/commcenter" \
+	rm -rf "$R/usr/libexec/mdinit" "$R/usr/libexec/imcbd" "$R/usr/libexec/telephonyd" "$R/usr/libexec/callprovider" \
+		"$R/usr/libexec/commcenter" \
 		"$R/usr/lib/telephony" \
 		"$R/Applications/Phone.app" "$R/Applications/SMS.app" \
-		"$R"/System/Library/LaunchDaemons/org.openmapple.{mdinit,telephonyd,callprovider,commcenter}.plist
+		"$R"/System/Library/LaunchDaemons/org.openmapple.{mdinit,imcbd,telephonyd,callprovider,commcenter}.plist
 	[ "${CELLULAR:-0}" = 1 ] || return 0
 	[ -d "$H" ] && [ -d "$T" ] || { echo "mka: CELLULAR=1 needs hardware/mediatek/telephony and mapple/telephony (repo init ... -g default,cellular)" >&2; exit 1; }
 	rm -rf "$C"; mkdir -p "$C"
@@ -302,7 +316,7 @@ step_cellular() {
 	[ ! -d "$T/phone" ] || DEVELOPER_DIR=$X15 bash "$T/phone/build.sh" "$C" >/dev/null	# our Phone.app, until the line dropped it
 	mkdir -p "$R/usr/libexec" "$R/usr/lib/telephony" "$R/Applications" "$R/System/Library/LaunchDaemons"
 	DEVELOPER_DIR=$X15 bash "$T/commcenter/build.sh" "$C" >/dev/null
-	install -m 755 "$C/mdinit" "$C/telephonyd" "$C/callprovider" "$C/commcenter" "$R/usr/libexec/"
+	install -m 755 "$C/mdinit" "$C/imcbd" "$C/telephonyd" "$C/callprovider" "$C/commcenter" "$R/usr/libexec/"
 	install -m 644 "$C/libril-mediatek.dylib" "$R/usr/lib/telephony/"
 	# the apps as Mapple.app is copied: the tree, the executable 755, the rest 644
 	for a in Phone SMS; do
@@ -312,10 +326,19 @@ step_cellular() {
 		x=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$R/Applications/$a.app/Info.plist")
 		chmod 755 "$R/Applications/$a.app/$x"
 	done
-	install -m 644 "$H/mdinit/org.openmapple.mdinit.plist" "$T/telephonyd/org.openmapple.telephonyd.plist" \
-		"$T/callprovider/org.openmapple.callprovider.plist" "$T/commcenter/org.openmapple.commcenter.plist" \
-		"$R/System/Library/LaunchDaemons/"
-	say "cellular: mdinit, libril-mediatek, telephonyd, callprovider, the apps there are and their jobs in the root"
+	install -m 644 "$H/mdinit/org.openmapple.mdinit.plist" "$H/imcb/org.openmapple.imcbd.plist" \
+		"$T/telephonyd/org.openmapple.telephonyd.plist" "$T/callprovider/org.openmapple.callprovider.plist" \
+		"$T/commcenter/org.openmapple.commcenter.plist" "$R/System/Library/LaunchDaemons/"
+	for x in telephonyd commcenter; do	# device.conf's <job>_env KEY=VALUE.. into the job's environment
+		a=$(conf "${x}_env" "$DEV/device.conf")
+		[ -z "$a" ] || python3 - "$R/System/Library/LaunchDaemons/org.openmapple.$x.plist" $a <<'PY'
+import plistlib, sys
+job = plistlib.load(open(sys.argv[1], 'rb'))
+job.setdefault('EnvironmentVariables', {}).update(w.split('=', 1) for w in sys.argv[2:])
+plistlib.dump(job, open(sys.argv[1], 'wb'))
+PY
+	done
+	say "cellular: mdinit, imcbd, libril, telephonyd, callprovider, commcenter, the apps there are and their jobs"
 }
 
 # The Mapple app (mapple/manager) in /Applications, both variants; rootimage copies it as root, so its helper is
