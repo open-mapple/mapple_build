@@ -20,8 +20,9 @@ screen (image versions v8-v14 in NOTES.md):
                   throw for (Camera.app asks the iPhone X's photo features; the
                   reason shows in the log);
                   lskdd and wifip2pd (relaunched about once a second); the cellular
-                  jobs (mdinit, telephonyd, callprovider) mka's CELLULAR=1 staged in
-                  LaunchDaemons, when their programs are in the root
+                  jobs (mdinit, telephonyd, callprovider, commcenter) mka's CELLULAR=1
+                  staged in LaunchDaemons, when their programs are in the root; nfcd's
+                  job removed with commcenter's
   containers      /private/var/containers/{Bundle,Data/System,Shared/SystemGroup,Temp}
                   (on iOS they live on the data volume)
   Camera.app      with our camera (mka CAPD=1): from staged_system_apps to
@@ -45,7 +46,8 @@ screen (image versions v8-v14 in NOTES.md):
                   comes from its Hactivation branch, selected by the /chosen
                   security-status properties in tools/mkadt.py
   jetsam          D321's table from the iPad's; our daemons' entries; lsd, installd, pkd, FileProvider and
-                  containermanagerd limits raised to 128 MB
+                  containermanagerd limits raised to 128 MB; SBRendererService 300 MB
+  Kaleidoscope    its poster's ~ipad assets as ~iphone symlinks
   static posters  with `static_wallpapers 1`: Mercury, Unity2025 and Pride poster extensions moved to
                   ExtensionKit/Extensions.off
   light UI        with DEVICE and `light_ui 1` in its device.conf: Reduce Motion,
@@ -96,7 +98,8 @@ CAPTURE_DYLIB = '/usr/lib/mapple/capture.dylib'
 NANOREGISTRY = '/usr/libexec/mapple-nanoregistry'
 NANOREGISTRY_SERVICES = ('com.apple.nano.nanoregistry.paireddeviceregistry', 'com.apple.nanoregistry.versionrequest',
                          'com.apple.nanoregistry.termsacknowledgementregistry')
-CELLULAR_JOBS = ('org.openmapple.mdinit', 'org.openmapple.telephonyd', 'org.openmapple.callprovider')
+CELLULAR_JOBS = ('org.openmapple.mdinit', 'org.openmapple.telephonyd', 'org.openmapple.callprovider',
+                 'org.openmapple.commcenter')
 VIEWFINDER = 'com.apple.coremedia.cameraviewfinder'    # NSXPC, not ours to answer: left with nobody
 CAPTURE_SERVICES = ('com.apple.coremedia.flashlight', 'com.apple.coremedia.capturesource',
                     'com.apple.coremedia.capturesession', VIEWFINDER,
@@ -182,6 +185,12 @@ def launchd(root, bluetooth):
             if os.path.exists(os.path.join(root, job['ProgramArguments'][0].lstrip('/'))):
                 jobs['/System/Library/LaunchDaemons/%s.plist' % label] = launchd_add.check(job)
                 cellular.append(label)
+    # With our commcenter the root has a baseband (HasBaseband true): nfcd then opens Apple's baseband controller
+    # itself and aborts in TelephonyBasebandCreateController, again at every relaunch.
+    if 'org.openmapple.commcenter' in cellular:
+        for k in [k for k, j in jobs.items() if j.get('Label') == 'com.apple.nfcd']:
+            del jobs[k]
+            removed.append(k)
     save(path, plist, st.st_uid, st.st_gid, st.st_mode & 0o7777)
     print(f'launchd.plist: {renamed} _PanicOnCrash renamed, {len(removed)} jobs removed, capture services to '
           f'{"mapple-captured" if standin else "cameracaptured" if ourcam else "nobody"}, paired-watch registry '
@@ -219,6 +228,12 @@ def launchd(root, bluetooth):
             override = data['Version4']['Daemon']['Override']
             override.update(entries)
             floor_limits(override)
+            # SpringBoard's renderer holds the home screen's poster textures; at the table's 16 MB inactive limit it
+            # was killed each time it went inactive
+            xpc = data['Version4']['XPCService']['Override']
+            xpc['com.apple.springboard.SBRendererService'] = dict(
+                xpc.get('com.apple.springboard.SBRendererService', {}),
+                ActiveSoftMemoryLimit=300, InactiveHardMemoryLimit=300)
         except KeyError:
             print('skip: jetsam table shape differs in', os.path.basename(path))
             continue
@@ -479,6 +494,23 @@ def static_wallpapers(root):
             print('static wallpapers: %s moved to Extensions.off' % name)
 
 
+def idiom_links(root):
+    # Kaleidoscope's poster asks for its ~iphone assets (the presented idiom); the iPadOS root has only ~ipad ones.
+    # Each NAME~ipad.EXT gets a NAME~iphone.EXT symlink beside it, unless that name exists.
+    d = os.path.join(root, 'System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/'
+                     'KaleidoscopePoster.appex')
+    if not os.path.isdir(d):
+        return
+    made = 0
+    for name in sorted(os.listdir(d)):
+        if '~ipad.' in name:
+            link = os.path.join(d, name.replace('~ipad.', '~iphone.', 1))
+            if not os.path.lexists(link):
+                os.symlink(name, link)
+                made += 1
+    print('kaleidoscope: %d ~iphone links' % made)
+
+
 def wallpapers(root):
     # WallpaperKit reads Wallpapers~<idiom>.plist, DefaultWallpapers~<idiom>.plist and Collections/Collections~<idiom>.plist;
     # an iPadOS root has only ~ipad.
@@ -527,6 +559,7 @@ def main():
     cellular_strings(root)
     boot_logo(root)
     wallpapers(root)
+    idiom_links(root)
     camera_encoding(root)
     merge_pref(root, 'com.apple.springboard', {
         'BKNoWatchdogs': True,

@@ -71,4 +71,40 @@ assert camera_layout([rt.CAPTURE_DYLIB]) == ['Applications/Camera.app',
                                              'System/Library/PrivateFrameworks/CMCapture.framework/D321/AVCaptureSession.plist']
 assert camera_layout([rt.CAPTURE_DYLIB, rt.CAPTURED]) == ['private/var/staged_system_apps/Camera.app',
                                                           'System/Library/AppPlaceholders/Camera.app']
+with tempfile.TemporaryDirectory() as root:
+    # commcenter staged with its program: its job added, nfcd's removed; SBRendererService at 300 MB in each table
+    ld = os.path.join(root, 'System/Library/LaunchDaemons')
+    os.makedirs(ld)
+    os.makedirs(os.path.join(root, 'System/Library/xpc'))
+    os.makedirs(os.path.join(root, 'usr/libexec'))
+    open(os.path.join(root, 'usr/libexec/commcenter'), 'wb').close()
+    with open(os.path.join(ld, 'org.openmapple.commcenter.plist'), 'wb') as f:
+        plistlib.dump({'Label': 'org.openmapple.commcenter', 'ProgramArguments': ['/usr/libexec/commcenter']}, f)
+    with open(os.path.join(ld, 'com.apple.jetsamproperties.J171.plist'), 'wb') as f:
+        plistlib.dump({'Version4': {'Daemon': {'Override': {}}, 'XPCService': {'Override': {
+            'com.apple.springboard.SBRendererService': {'ActiveSoftMemoryLimit': 300, 'InactiveHardMemoryLimit': 16,
+                                                        'JetsamPriority': 40}}}}}, f)
+    with open(os.path.join(root, 'System/Library/xpc/launchd.plist'), 'wb') as f:
+        plistlib.dump({'LaunchDaemons': {'/n.plist': {'Label': 'com.apple.nfcd'}}}, f)
+    rt.launchd(root, False)
+    labels = [j['Label'] for j in plistlib.load(open(os.path.join(root, 'System/Library/xpc/launchd.plist'), 'rb'))[
+        'LaunchDaemons'].values()]
+    assert labels == ['org.openmapple.commcenter'], labels
+    for t in ('J171', 'D321'):
+        x = plistlib.load(open(os.path.join(ld, 'com.apple.jetsamproperties.%s.plist' % t), 'rb'))
+        assert x['Version4']['XPCService']['Override']['com.apple.springboard.SBRendererService'] == {
+            'ActiveSoftMemoryLimit': 300, 'InactiveHardMemoryLimit': 300, 'JetsamPriority': 40}, x
+
+with tempfile.TemporaryDirectory() as root:
+    # Kaleidoscope: a ~iphone link for each ~ipad asset, an existing name kept, and the same again on a second run
+    d = os.path.join(root, 'System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/'
+                     'KaleidoscopePoster.appex')
+    os.makedirs(d)
+    for n in ('a~ipad.png', 'b~ipad.car', 'b~iphone.car', 'c.png'):
+        open(os.path.join(d, n), 'wb').close()
+    rt.idiom_links(root)
+    rt.idiom_links(root)
+    assert sorted(os.listdir(d)) == ['a~ipad.png', 'a~iphone.png', 'b~ipad.car', 'b~iphone.car', 'c.png']
+    assert os.readlink(os.path.join(d, 'a~iphone.png')) == 'a~ipad.png'
+    assert not os.path.islink(os.path.join(d, 'b~iphone.car'))
 print('root-tweaks-test: ok')
