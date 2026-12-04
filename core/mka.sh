@@ -373,7 +373,8 @@ step_audio() {
 }
 
 # Mesa from its release tarball (pinned), mapple_gpu_mali's patches on it, then its own build scripts in a copy
-# of the repository (they build in place); the source is unpacked again when the patches or the Xcode change.
+# of the repository (they build in place); the source is unpacked again, and everything rebuilt, when the patches or
+# the Xcode change.
 step_gpu() {
 	local G=$OBJ/gpu tar p stamp
 	tar=$(fetch mesa)
@@ -381,7 +382,7 @@ step_gpu() {
 	(cd "$TOP/mapple/gpu/mali" && git ls-files -z -c -o --exclude-standard | rsync -a -0 --files-from=- ./ "$G/")
 	stamp=$( { echo "$(conf mesa_sha256 "$COMMON_CONF") $X15"; cat "$G"/mesa/patches/*.patch; } | shasum | cut -d' ' -f1)
 	if [ "$(cat "$G/mesa/src.stamp" 2>/dev/null)" != "$stamp" ]; then
-		rm -rf "$G/mesa/src" "$G/mesa/build-macos" "$G/mesa/build-ios"
+		rm -rf "$G/mesa/src" "$G/mesa/build-macos" "$G/mesa/build-ios" "$G/ios/out"	# the driver's objects too: they go by mtime
 		mkdir -p "$G/mesa/src"
 		tar -xJf "$tar" -C "$G/mesa/src" --strip-components 1
 		for p in "$G"/mesa/patches/*.patch; do git -C "$G/mesa/src" apply "$p"; done
