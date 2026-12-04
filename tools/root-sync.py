@@ -59,6 +59,7 @@ GONE = []
 
 def read(manifest):
     entries, scan, ours, keep = [], [], [], set()
+    GONE.clear()
     for line in open(manifest):
         line = line.rstrip('\n')
         if line.startswith('# gone '):

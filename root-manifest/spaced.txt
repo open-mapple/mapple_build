@@ -15,10 +15,10 @@
 # ours /private/var/root
 # keep /private/var/root/Library
 # keep /private/var/root/mapple-dev/recCam51.txt
+# keep /private/var/root/mapple-dev/recd1.txt
 # keep /private/var/root/cam-seninf.txt
 # keep /private/var/root/cam-camsv.txt
 # gone /usr/libexec/mapple-captured
-a	0644	0	0	00c34de3bb57042293b4b0d76523ddbb0a1190428bb09c8aa36b30c85a966633	/Applications/Camera.app/PlugIns/LauncherControlExtension.appex/LauncherControlExtension	Apple, iPad IPSW
 a	0644	0	0	0169851460ad24291883f027cd0224185ad53d94aee6eabf4ce0f7541435b66a	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-axvd-appl-phpw-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
 a	0644	0	0	025fdb1e0ba9d8803280d9733a9500c4ce3677b692455dc0c84421e9be01cb81	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-misc-ulnk.austrip	Apple, iPhone XS IPSW
 a	0644	0	0	02d811b154ee0e7bed625454bf96950f4ecc06693178b4f6d294948ac6493288	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vs32-dlnk.austrip	Apple, iPhone XS IPSW
@@ -259,7 +259,6 @@ a	0644	0	0	c78a34f7820e90e666eb6a447e1108ed09432780723e7591b4603a7615ef8edd	/Lib
 a	0644	0	0	c7c8deadd99b9896a0cf327f01d13115b440537f134193a428c66e56b17097d9	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vo24-ulnk.austrip	Apple, iPhone XS IPSW
 a	0644	0	0	c874c941482f87fcd980dd26ce604c92bdf98536af87562b3eaac6b4f7661900	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vmsc-dlnk.austrip	Apple, iPhone XS IPSW
 a	0644	0	0	c98b49c31b9a23953979b3cd9163b9252f2b837a6e0abfb3fbc37b764b6aad51	/Applications/MobilePhone.app/MobilePhone.plist	Apple, iPhone XS IPSW
-a	0644	0	0	cbf2810bab703f5a19022c3f23a8f36165bafd2a50059c7a413770588a2d4082	/Applications/Camera.app/Extensions/LockScreenCamera.appex/LockScreenCamera	Apple, iPad IPSW
 a	0644	0	0	cd071b50b7cedfce06e07787a2305a29f348470cde2b0acd781ebb01ae7d4c13	/Library/Audio/Tunings/D321/Haptics/MiniTap150Hz.wav	Apple, iPhone XS IPSW
 a	0644	0	0	cd11a8a995abc45454e9848ad1cfbd803c1c02dd90452261b1033e509eaaba40	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vo16-dlnk.austrip	Apple, iPhone XS IPSW
 a	0644	0	0	d0d27ded76faec5f8fab47cb836efa78bd02cf4bb559fc11acd3348ef961776f	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-axvd-appl-pspk-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
@@ -316,12 +315,14 @@ a	0644	0	0	fd94f829217a71f9708812f8c29ecf4942b01e4a05c71d7d009565ad13962d1d	/App
 a	0644	0	0	fda58f03dae297af76a3b239a2288b01f8be901fb3fc701d52d367790274325f	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-res5-appl-pspk-pmbi-ulnk-spac.aupreset	Apple, iPhone XS IPSW
 a	0644	0	0	fe01b32daa2052bfcc5b0252dbf318e6597184a85a29db3e8726e54193063f07	/Applications/Camera.app/Extensions/LockScreenCamera.appex/Metadata.appintents/extract.actionsdata	Apple, iPad IPSW
 a	0644	0	0	ff52196ebd88b9c68729e66830ff82888d00531473f9b240b6c9d8f8e151198d	/Library/Audio/Tunings/D321/VAD/d32_mic_peripheral.dspg	Apple, iPhone XS IPSW
+a	0755	0	0	00c34de3bb57042293b4b0d76523ddbb0a1190428bb09c8aa36b30c85a966633	/Applications/Camera.app/PlugIns/LauncherControlExtension.appex/LauncherControlExtension	Apple, iPad IPSW
 a	0755	0	0	b8dcfdf433ca288e3b7743cf2ab6eaf9aefb82eefec7f88e54a2d09a45bce4eb	/Applications/MobilePhone.app/MobilePhone	Apple, iPhone XS IPSW
 a	0755	0	0	c35297bda9eb209edd1d2b04f5db3a7fbdcd995fb29e4e63f51c402ba0394039	/Applications/Camera.app/Camera	Apple, iPad IPSW
-e	0644	0	0	-	/System/Library/LaunchDaemons/com.apple.jetsamproperties.D321.plist	root-tweaks.py launchd edits
-e	0644	0	0	-	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J171.plist	root-tweaks.py launchd edits
-e	0644	0	0	-	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J172.plist	root-tweaks.py launchd edits
-e	0644	0	0	-	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
+a	0755	0	0	cbf2810bab703f5a19022c3f23a8f36165bafd2a50059c7a413770588a2d4082	/Applications/Camera.app/Extensions/LockScreenCamera.appex/LockScreenCamera	Apple, iPad IPSW
+e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.D321.plist	root-tweaks.py launchd edits
+e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J171.plist	root-tweaks.py launchd edits
+e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J172.plist	root-tweaks.py launchd edits
+e	0644	0	0	24ceeda55b8aebda929ab3840babbaf25f9f42449bf43451f17f91f3e64327dc	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
 f	0644	0	0	0a6b647e3fe561e05bbaf8f9bdeacdf4b01b5efbb99a2307539b75bcc8bfa9e8	/Applications/SMS.app/AppIcon40x40@3x.png	mapple/telephony f562ef5f2
 f	0644	0	0	0a6b647e3fe561e05bbaf8f9bdeacdf4b01b5efbb99a2307539b75bcc8bfa9e8	/Applications/SMS.app/AppIcon60x60@2x.png	mapple/telephony f562ef5f2
 f	0644	0	0	0acf0da01998e2efb90e28bb1762f2616772bb7e51e1a2cb8739d20e8a53a2c2	/Applications/Mapple.app/jailbreak.plist	mapple_app spaced-1.0
