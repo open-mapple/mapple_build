@@ -20,6 +20,9 @@
 # keep /private/var/root/cam-seninf.txt
 # keep /private/var/root/cam-camsv.txt
 # gone /usr/libexec/mapple-captured
+# Data off until the DPMAIF fix: /var/mobile/Library/Mapple/apn is apn.off on the phone (telephonyd brings data up by
+# itself when that file holds an APN). attach_apn, apn_table and apn_table_early stay: the attach reads them. User
+# data, so root-sync never touches it; a flash leaves it as it is.
 a	0644	0	0	0169851460ad24291883f027cd0224185ad53d94aee6eabf4ce0f7541435b66a	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-axvd-appl-phpw-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
 a	0644	0	0	025fdb1e0ba9d8803280d9733a9500c4ce3677b692455dc0c84421e9be01cb81	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-misc-ulnk.austrip	Apple, iPhone XS IPSW
 a	0644	0	0	02d811b154ee0e7bed625454bf96950f4ecc06693178b4f6d294948ac6493288	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vs32-dlnk.austrip	Apple, iPhone XS IPSW
