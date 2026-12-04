@@ -20,7 +20,7 @@ screen (image versions v8-v14 in NOTES.md):
                   throw for (Camera.app asks the iPhone X's photo features; the
                   reason shows in the log);
                   lskdd and wifip2pd (relaunched about once a second); the cellular
-                  jobs (mdinit, telephonyd, callprovider, commcenter) mka's CELLULAR=1
+                  jobs (mdinit, imcbd, telephonyd, callprovider, commcenter) mka's CELLULAR=1
                   staged in LaunchDaemons, when their programs are in the root; nfcd's
                   job removed with commcenter's
   containers      /private/var/containers/{Bundle,Data/System,Shared/SystemGroup,Temp}
@@ -98,8 +98,8 @@ CAPTURE_DYLIB = '/usr/lib/mapple/capture.dylib'
 NANOREGISTRY = '/usr/libexec/mapple-nanoregistry'
 NANOREGISTRY_SERVICES = ('com.apple.nano.nanoregistry.paireddeviceregistry', 'com.apple.nanoregistry.versionrequest',
                          'com.apple.nanoregistry.termsacknowledgementregistry')
-CELLULAR_JOBS = ('org.openmapple.mdinit', 'org.openmapple.telephonyd', 'org.openmapple.callprovider',
-                 'org.openmapple.commcenter')
+CELLULAR_JOBS = ('org.openmapple.mdinit', 'org.openmapple.imcbd', 'org.openmapple.telephonyd',
+                 'org.openmapple.callprovider', 'org.openmapple.commcenter')
 VIEWFINDER = 'com.apple.coremedia.cameraviewfinder'    # NSXPC, not ours to answer: left with nobody
 CAPTURE_SERVICES = ('com.apple.coremedia.flashlight', 'com.apple.coremedia.capturesource',
                     'com.apple.coremedia.capturesession', VIEWFINDER,
