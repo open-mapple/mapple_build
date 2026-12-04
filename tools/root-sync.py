@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""The phone's root against a committed manifest, over the USB link (tools/mapple-link.py).
+
+  root-sync.py manifest MANIFEST STAGED_ROOT    rewrite MANIFEST's f and a lines from mka's staged root ($OUT/root)
+  root-sync.py verify MANIFEST [--record]       report what differs, is missing, or is a leftover of ours
+  root-sync.py install MANIFEST STAGED_ROOT [--gestalt]
+                                                copy what differs, make the links, apply the launchd edits, then verify;
+                                                --gestalt removes MobileGestalt's cache, rebuilt at the next boot (after
+                                                an ADT change: the baseband or camera nodes)
+
+MANIFEST lines are tab-separated: KIND MODE UID GID HASH PATH SOURCE
+  f  a file of ours from the staged root (SHA-256)
+  a  Apple's file we add or keep beside the IPSW's (SHA-256); copied when the staged root has it
+  k  a file of ours kept as it is on the phone until it builds from commits (SHA-256); checked, never copied
+  l  a symlink (HASH is its target)
+  e  an Apple file our edits change (launchd.plist, the jetsam tables): install pulls it, drops every
+     org.openmapple job, applies root-tweaks.py's launchd edits and mappled's job, and pushes it back; HASH is
+     the result on the phone, which verify --record writes in
+Comment lines:
+  # scan DIR   DIR's entries that are not in the manifest are leftovers when they are backups of a manifest
+               file (its name and a suffix) or DIR is ours
+  # ours DIR   every entry of DIR is ours
+  # keep PATH  never a leftover
+  # gone PATH  a file of ours no longer shipped: a leftover when it is there
+Nothing under /private/var/mobile, and nothing of the modem's or nvram, is ever read, written or removed.
+"""
+import hashlib, importlib.util, os, plistlib, shutil, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOP = os.path.abspath(os.path.join(HERE, '../../..'))
+MSTAT = '/private/var/root/mapple-dev/mstat'
+LIST = '/private/var/tmp/root-sync.lst'
+GESTALT = ('/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches/'
+           'com.apple.MobileGestalt.plist')
+FORBIDDEN = ('/private/var/mobile', '/var/mobile')
+
+
+def module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def forbidden(path):
+    return path.startswith(FORBIDDEN) or any(w in path for w in ('nvram', 'nvdata', 'modem'))
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''):
+            h.update(b)
+    return h.hexdigest()
+
+
+GONE = []
+
+
+def read(manifest):
+    entries, scan, ours, keep = [], [], [], set()
+    for line in open(manifest):
+        line = line.rstrip('\n')
+        if line.startswith('# gone '):
+            GONE.append(line[7:])
+        elif line.startswith('# scan '):
+            scan.append(line[7:])
+        elif line.startswith('# ours '):
+            ours.append(line[7:])
+        elif line.startswith('# keep '):
+            keep.add(line[7:])
+        elif line and not line.startswith('#'):
+            kind, mode, uid, gid, h, path, source = line.split('\t')
+            if forbidden(path):
+                sys.exit('root-sync: %s is not ours to touch' % path)
+            entries.append(dict(kind=kind, mode=mode, uid=uid, gid=gid, hash=h, path=path, source=source))
+    return entries, scan + ours, ours, keep
+
+
+def line(e):
+    return '\t'.join((e['kind'], e['mode'], e['uid'], e['gid'], e['hash'], e['path'], e['source']))
+
+
+# Which repository each staged file comes from: the first matching prefix
+SOURCES = (
+    ('/System/Library/Extensions/MappleMTLDriver.bundle/', 'mapple/gpu/mali'),
+    ('/Applications/Mapple.app/', 'mapple/manager'),
+    ('/usr/lib/mapple/tweakloader.dylib', 'mapple/manager'),
+    ('/usr/lib/mapple/fpdvolume.dylib', 'mapple/manager'),
+    ('/usr/libexec/mdinit', 'hardware/mediatek/telephony'),
+    ('/usr/libexec/imcbd', 'hardware/mediatek/telephony'),
+    ('/usr/lib/telephony/', 'hardware/mediatek/telephony'),
+    ('/System/Library/LaunchDaemons/org.openmapple.mdinit.plist', 'hardware/mediatek/telephony'),
+    ('/System/Library/LaunchDaemons/org.openmapple.imcbd.plist', 'hardware/mediatek/telephony'),
+    ('/usr/libexec/telephonyd', 'mapple/telephony'),
+    ('/usr/libexec/callprovider', 'mapple/telephony'),
+    ('/usr/libexec/commcenter', 'mapple/telephony'),
+    ('/Applications/SMS.app/', 'mapple/telephony'),
+    ('/System/Library/LaunchDaemons/org.openmapple.', 'mapple/telephony'),
+    ('/', 'mapple/userland'),
+)
+# Apple's files the staged root carries: the iPhone XS's audio tunings, Phone app and keyboard layouts, and the
+# iPad's Camera app and CMCapture folder where our camera needs them (root-tweaks.py's camera_app)
+APPLE_FROM = (('/Library/Audio/Tunings/', 'Apple, iPhone XS IPSW'),
+              ('/System/Library/Audio/Tunings/', 'Apple, iPhone XS IPSW'),
+              ('/Applications/MobilePhone.app/', 'Apple, iPhone XS IPSW'),
+              ('/System/Library/PrivateFrameworks/TextInputUI.framework/', 'Apple, iPhone XS IPSW'),
+              ('/Applications/Camera.app/', 'Apple, iPad IPSW'),
+              ('/System/Library/PrivateFrameworks/CMCapture.framework/', 'Apple, iPad IPSW'))
+APPLE = tuple(p for p, _ in APPLE_FROM)
+
+
+def source(path):
+    if path.startswith(APPLE):
+        return next(s for p, s in APPLE_FROM if path.startswith(p))
+    repo = next(r for p, r in SOURCES if path.startswith(p))
+    d = os.path.join(TOP, repo)
+    if repo == 'mapple/manager' and not os.path.isdir(d):
+        conf = os.path.join(TOP, 'vendor/mapple/config/common.conf')
+        url = next(l.split(None, 1)[1].strip() for l in open(conf) if l.startswith('mapple_app_url'))
+        return 'mapple_app %s' % url.rsplit('/', 2)[-2]
+    if subprocess.run(['git', '-C', d, 'status', '--porcelain', '-uno'], capture_output=True, text=True).stdout:
+        sys.exit('root-sync: %s has uncommitted changes' % repo)
+    head = subprocess.run(['git', '-C', d, 'rev-parse', '--short=9', 'HEAD'], capture_output=True, text=True)
+    return '%s %s' % (repo, head.stdout.strip())
+
+
+def manifest(path, staged):
+    old = open(path).read().splitlines() if os.path.exists(path) else []
+    kept = [l for l in old if l.startswith('#') or l.split('\t')[0] in ('k', 'l', 'e')]
+    ours = []
+    for d, dirs, files in os.walk(staged):
+        dirs.sort()
+        for name in sorted(files):
+            local = os.path.join(d, name)
+            p = '/' + os.path.relpath(local, staged)
+            if os.path.islink(local):
+                continue
+            st = os.stat(local)
+            mode = '%04o' % (st.st_mode & 0o7777)
+            ours.append('\t'.join(('a' if p.startswith(APPLE) else 'f', mode, '0', '0', sha(local), p, source(p))))
+    with open(path, 'w') as f:
+        f.write('\n'.join([l for l in kept if l.startswith('#')] + sorted(ours + [l for l in kept
+                                                                             if not l.startswith('#')])) + '\n')
+    print('%s: %d files from %s, %d lines kept' % (path, len(ours), staged, len(kept)))
+
+
+class Phone:
+    def __init__(self):
+        self.ml = module('mapple_link', os.path.join(HERE, 'mapple-link.py'))
+        self.ml.BYE = False
+        self.link = self.ml.Link(None, show_log=False, reconnect=False)
+        self.link.connect()
+        import threading
+        threading.Thread(target=self.link.pump, daemon=True).start()
+
+    def run(self, *args):
+        out, status = self.ml.run_capture(self.link, list(args))
+        return out, status
+
+    def push(self, local, path, mode):
+        self.ml.push(self.link, local, path, mode)
+
+    def pull(self, path, local):
+        self.ml.pull(self.link, path, local)
+
+    def sums(self, paths, listed):
+        with tempfile.NamedTemporaryFile('w', suffix='.lst', delete=False) as f:
+            f.write(''.join(p + '\n' for p in paths) + ''.join('l %s\n' % d for d in listed))
+        try:
+            self.push(f.name, LIST, 0o644)
+        finally:
+            os.unlink(f.name)
+        out, _ = self.run(MSTAT, 'sum', '-f', LIST)
+        self.run(MSTAT, 'rm', LIST)
+        have, entries = {}, {}
+        for l in out.splitlines():
+            w = l.split(' ', 5)
+            if l.startswith('- '):
+                have[l[2:]] = None
+            elif len(w) >= 6 and w[1].isdigit():
+                if w[0] == 'l':
+                    p, t = w[5].split(' -> ', 1)
+                    have[p] = dict(kind='l', mode=w[1], uid=w[2], gid=w[3], hash=t)
+                else:
+                    have[w[5].replace(' (read error)', '')] = dict(kind=w[0], mode=w[1], uid=w[2], gid=w[3],
+                                                                   hash=w[4])
+            elif len(w) >= 2 and w[1].startswith('/'):
+                entries[l[2:]] = w[0]
+        return have, entries
+
+
+def launchd_edits(phone, staged, pulled):
+    """pulled: {phone path: local copy}; edits them in place as install pushes them."""
+    rt = module('root_tweaks', os.path.join(HERE, 'root-tweaks.py'))
+    conf = rt.device_conf('spaced')
+    with tempfile.TemporaryDirectory() as root:
+        shutil.copytree(staged, root, symlinks=True, dirs_exist_ok=True)
+        for p, local in pulled.items():
+            os.makedirs(os.path.dirname(root + p), exist_ok=True)
+            shutil.copy(local, root + p)
+        lp = root + '/System/Library/xpc/launchd.plist'
+        plist = rt.load(lp)
+        jobs = plist['LaunchDaemons']
+        for k in [k for k, j in jobs.items() if j.get('Label', '').startswith('org.openmapple.')]:
+            del jobs[k]
+        rt.save(lp, plist, os.getuid(), os.getgid(), 0o644)
+        rt.launchd(root, conf.get('bluetooth') == '1')
+        subprocess.run([sys.executable, os.path.join(TOP, 'mapple/userland/tools/launchd-add.py'), lp, lp,
+                        '/usr/libexec/mappled'], check=True, stdout=subprocess.DEVNULL)
+        for p, local in pulled.items():
+            shutil.copy(root + p, local)
+
+
+def verify(manifest_path, record=False, phone=None):
+    entries, scan, ours, keep = read(manifest_path)
+    phone = phone or Phone()
+    have, listed = phone.sums([e['path'] for e in entries] + GONE, scan)
+    bad = 0
+    edited = [e for e in entries if e['kind'] == 'e']
+    if edited:
+        with tempfile.TemporaryDirectory() as tmp:
+            pulled = {e['path']: os.path.join(tmp, str(i)) for i, e in enumerate(edited)}
+            for p, local in pulled.items():
+                phone.pull(p, local)
+            before = {p: sha(l) for p, l in pulled.items()}
+            launchd_edits(phone, staged_root_for_edits(), pulled)
+            for e in edited:
+                if sha(pulled[e['path']]) != before[e['path']]:
+                    print('EDITS NOT APPLIED %s' % e['path'])
+                    bad += 1
+    for e in entries:
+        h = have.get(e['path'])
+        if h is None:
+            print('MISSING %s (%s)' % (e['path'], e['source']))
+            bad += 1
+            continue
+        if e['kind'] == 'e' and record:
+            e['hash'], e['mode'], e['uid'], e['gid'] = h['hash'], h['mode'], h['uid'], h['gid']
+        want = 'l' if e['kind'] == 'l' else 'f'
+        diff = [k for k in ('mode', 'uid', 'gid', 'hash') if h[k] != e[k]] if h['kind'] == want else ['type']
+        if diff:
+            print('DIFFERS %s: %s (%s)' % (e['path'], ', '.join('%s %s, not %s' % (k, h.get(k), e.get(k))
+                                                                  for k in diff), e['source']))
+            bad += 1
+    paths = {e['path'] for e in entries}
+    parents = {os.path.dirname(p) for p in paths}
+    for p in sorted(listed):
+        d, name = os.path.split(p)
+        if p in paths or p in keep or any(q.startswith(p + '/') for q in parents | paths):
+            continue
+        backup = any(os.path.dirname(q) == d and name.startswith(os.path.basename(q) + '.') for q in paths)
+        if backup or (d in ours and not name.startswith('.')):
+            print('LEFTOVER %s%s' % (p, '/' if listed[p] == 'd' else ''))
+            bad += 1
+    for p in GONE:
+        if have.get(p) is not None:
+            print('LEFTOVER %s' % p)
+            bad += 1
+    if record:
+        with open(manifest_path) as f:
+            text = [l.rstrip('\n') for l in f]
+        byp = {e['path']: e for e in edited}
+        out = [line(byp[l.split('\t')[5]]) if l and not l.startswith('#') and l.split('\t')[0] == 'e' else l
+               for l in text]
+        with open(manifest_path, 'w') as f:
+            f.write('\n'.join(out) + '\n')
+        print('recorded the edited files\' hashes in %s' % manifest_path)
+    print('verify: %s' % ('clean' if not bad else '%d differences' % bad))
+    return bad
+
+
+STAGED = []
+
+
+def staged_root_for_edits():
+    if not STAGED:
+        sys.exit('root-sync: verify needs the staged root for the launchd edits: ROOT_SYNC_STAGED=$OUT/root')
+    return STAGED[0]
+
+
+def install(manifest_path, staged, gestalt=False):
+    entries, scan, ours, keep = read(manifest_path)
+    phone = Phone()
+    me = next((e for e in entries if e['path'] == MSTAT), None)
+    if me:   # the sync needs our mstat (sum -f, rm) before anything else
+        out, _ = phone.run(MSTAT, 'sum', MSTAT)
+        if me['hash'] not in out:
+            phone.push(staged + MSTAT, MSTAT + '.new', int(me['mode'], 8))
+            phone.run(MSTAT, 'mv', MSTAT + '.new', MSTAT)
+    have, _ = phone.sums([e['path'] for e in entries], [])
+    made = set()
+    for e in entries:
+        h = have.get(e['path'])
+        if e['kind'] in 'fa' and (h is None or any(h.get(k) != e[k] for k in ('mode', 'uid', 'gid', 'hash'))):
+            local = staged + e['path']
+            if not os.path.isfile(local) or sha(local) != e['hash']:
+                print('SKIPPED %s: the staged root has no copy with its hash' % e['path'])
+                continue
+            d = os.path.dirname(e['path'])
+            chain = []
+            while d not in made and d != '/' and have.get(d, 1) is not None:
+                chain.append(d)
+                d = os.path.dirname(d)
+            for d in reversed(chain):
+                phone.run(MSTAT, 'mkdir', d)     # fails harmlessly when it is there
+                made.add(d)
+            phone.push(local, e['path'] + '.new', int(e['mode'], 8))
+            phone.run(MSTAT, 'mv', e['path'] + '.new', e['path'])
+            if (e['uid'], e['gid']) != ('0', '0'):
+                phone.run(MSTAT, 'chown', e['uid'], e['gid'], e['path'])
+        elif e['kind'] == 'l' and (h is None or h['hash'] != e['hash']):
+            phone.run('/private/var/root/mapple-dev/vln', e['hash'], e['path'])
+    edited = [e for e in entries if e['kind'] == 'e']
+    if edited:
+        with tempfile.TemporaryDirectory() as tmp:
+            pulled = {e['path']: os.path.join(tmp, str(i)) for i, e in enumerate(edited)}
+            for p, local in pulled.items():
+                phone.pull(p, local)
+            launchd_edits(phone, staged, pulled)
+            for e in edited:
+                phone.push(pulled[e['path']], e['path'] + '.new', 0o644)
+                phone.run(MSTAT, 'mv', e['path'] + '.new', e['path'])
+    if gestalt:
+        phone.run(MSTAT, 'rm', GESTALT)
+    phone.run(MSTAT, 'sync')
+    STAGED.append(staged)
+    return verify(manifest_path, phone=phone)
+
+
+def main():
+    a = sys.argv[1:]
+    if len(a) >= 3 and a[0] == 'manifest':
+        manifest(a[1], os.path.abspath(a[2]))
+    elif len(a) >= 2 and a[0] == 'verify':
+        if os.environ.get('ROOT_SYNC_STAGED'):
+            STAGED.append(os.environ['ROOT_SYNC_STAGED'])
+        sys.exit(1 if verify(a[1], record='--record' in a) else 0)
+    elif len(a) >= 3 and a[0] == 'install':
+        sys.exit(1 if install(a[1], os.path.abspath(a[2]), '--gestalt' in a) else 0)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == '__main__':
+    main()

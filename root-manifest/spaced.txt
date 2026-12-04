@@ -1,0 +1,430 @@
+# The spaced root's files of ours, for tools/root-sync.py (format in its header).
+# Built with Xcode 27.2 (27B52), vendor/mapple common.conf phone_xcode.
+# scan /usr/libexec
+# scan /usr/lib/mapple
+# scan /usr/lib/telephony
+# scan /System/Library/xpc
+# scan /System/Library/LaunchDaemons
+# scan /Applications
+# scan /System/Library/PrivateFrameworks/CMCapture.framework
+# scan /System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex
+# ours /System/Library/Extensions/MappleMTLDriver.bundle
+# ours /System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver
+# ours /private/var/jb/usr/lib/TweakInject
+# ours /private/var/root/mapple-dev
+# ours /private/var/root
+# keep /private/var/root/Library
+# keep /private/var/root/mapple-dev/recCam51.txt
+# keep /private/var/root/cam-seninf.txt
+# keep /private/var/root/cam-camsv.txt
+# gone /usr/libexec/mapple-captured
+a	0644	0	0	00c34de3bb57042293b4b0d76523ddbb0a1190428bb09c8aa36b30c85a966633	/Applications/Camera.app/PlugIns/LauncherControlExtension.appex/LauncherControlExtension	Apple, iPad IPSW
+a	0644	0	0	0169851460ad24291883f027cd0224185ad53d94aee6eabf4ce0f7541435b66a	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-axvd-appl-phpw-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	025fdb1e0ba9d8803280d9733a9500c4ce3677b692455dc0c84421e9be01cb81	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-misc-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	02d811b154ee0e7bed625454bf96950f4ecc06693178b4f6d294948ac6493288	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vs32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	05b017abaa32684c343c094383fe708b7cb53f0d78da362cb9bbdae69253eccc	/Library/Audio/Tunings/D321/VPV7/d32_far_end_voice_mix_stereo_pspk.propstrip	Apple, iPhone XS IPSW
+a	0644	0	0	06fe0a1d30d7089c4c85d6ca430b8e19847020eda9e8ec35dd33e4ace3516896	/System/Library/PrivateFrameworks/CMCapture.framework/D321/AVCaptureSession.plist	Apple, iPad IPSW
+a	0644	0	0	073ed50e8327168a51a9a4bee19eacccf6dd8d2f6ff46a8426a29103befdb2a1	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-viso-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	073ed50e8327168a51a9a4bee19eacccf6dd8d2f6ff46a8426a29103befdb2a1	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vs32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	080a45701579d23e8774072d95a00ab689307ecb9a975acf33f210f10a6c6c32	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vs16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	080a45701579d23e8774072d95a00ab689307ecb9a975acf33f210f10a6c6c32	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vs16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	080a8960bfd76080d084e6fdb3087e7220977a951c465fe8366a3e7b85298282	/Library/Audio/Tunings/D321/AU/d32-aufx-nnrs-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	0a281e7aab0a12e56523fd97c8fc707e9d2b8b794408a406a56822628e363a36	/Library/Audio/Tunings/D321/Haptics/MicroTap150Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	0b3ea071a277e89f3e8a220a8550eb01be8b10107eeaec8cb8b234ce9743f3c9	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vo16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	0c6a9ef4c4c12e2a092cdf4f8685361cb92cc2bd6d316a7ba007bb5d1e41a1fc	/Applications/MobilePhone.app/Info.plist	Apple, iPhone XS IPSW
+a	0644	0	0	0d222cd56428df3ba1d7dce6cca687c58f0b6a936dd1de34e5f57c64f7595167	/Library/Audio/Tunings/D321/AU/d32-aufx-leek-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	0d222cd56428df3ba1d7dce6cca687c58f0b6a936dd1de34e5f57c64f7595167	/Library/Audio/Tunings/D321/AU/d32-aufx-lkir-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	0d40dac8ce7ef0241c07bf3124288bdc6526a4a4eedecea67a339a32daa3b04c	/Library/Audio/Tunings/D321/VPV7/d32-phpB-pmbi-viso-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	0db00784be091bea8e2350113f468d267b149d214bbca9cb1859b51245c76eb8	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vo24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	0e7f172ba23da30e9fc86224099dab72dd16b09b79500d6945925c59327b68a7	/Library/Audio/Tunings/D321/VPV7/d32_far_end_voice_mix_stereo.dspg	Apple, iPhone XS IPSW
+a	0644	0	0	0e9fcf405e3445441d4c1e0914aa576efbd2a5b6efcdc948eaf3458c77b59d01	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-misc-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	0f2efed554227fee60574d64d5f11bf5c46acc257440384e03487c55a3cd40fc	/Applications/MobilePhone.app/Assets.car	Apple, iPhone XS IPSW
+a	0644	0	0	0f3dc88ce94f7952603b6ad09dd4ce2c8a21edfd5963307e233b4907905a62bc	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-misc-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	10f14e64df381619956bd0af30fb3dd1cfb91285b7564fd8c150d374f62fb185	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vo08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	1117a7132f0ac3d7c34b0a1e378eea96d305239782f9142f6b2f6928ca5b9c35	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vo08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	13d2deadab87a07479622d824735dc469793907b12df9ae5e6136ecc22040c48	/Applications/Camera.app/CameraApp-Uninstall.loctable	Apple, iPad IPSW
+a	0644	0	0	14259793c927c2b6f59b086f01c389ee296df38ee49c46fd158accd054f167a1	/Library/Audio/Tunings/D321/Haptics/MicroTap230Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	148ca3cb4dbc05a206fd849d5585354c0cd8d37f4bb3c34ed1beeecfe097f38a	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vs32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	148ca3cb4dbc05a206fd849d5585354c0cd8d37f4bb3c34ed1beeecfe097f38a	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vs32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	14ba3a96e6d1b020b4b9df3ecd8f8359e05aac02d135735098af9aafe5863444	/Library/Audio/Tunings/D321/VPV7/d32_far_end_voice_mix_stereo_phpw.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	16691e7b812335d0773c5d44f46b3714eadd15eba4a8b6f45dd051687f536006	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vmsc-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	168bc116cea8c9cab017dfcfe1a9c941d6c33b0c3d3984c3a8d3bbf2558ebe21	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vo08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	16e4e0d4cd29f985006690ffd4a53da7ebe2a6ce0dd44b29e5cb2d4fce3d368a	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vi24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	16ff1ff548c4da1c2809282e465bee59c2fe4465a2ddd76e829dbb40eb9baf6b	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vs16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	1888bf57ecc7697ff521d9f19e6a3fdf3fb873901e4f26115318e9a26d906d23	/Library/Audio/Tunings/D321/Haptics/FullTap300Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	18d0609148618921773aa35eb65a90017941fee4c4f8b63ff939ba47c3b62610	/Library/Audio/Tunings/D321/VPV7/d32-phpB-pmbi-viso-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	194797cc80531ec195fbeecb3925e0fdb20c6a745e3ebff0179ddb54e434b745	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vo08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	1a2c11889114c0f8891a178790e962cd627edce0f187ee69ace147e343f450f6	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vs32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	1b9950680e94652f9b023270cb8f725ab6f2dad2cbea034379537cf573c5033a	/Library/Audio/Tunings/D321/AU/d32-aufx-sens-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	1c660a6cb99b5bbcc664a72be20632592de38c575366291a7e82ec3c81ee8817	/Library/Audio/Tunings/D321/AU/d32-aufx-bmtd-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	1ca2f3a7c4bb52dd1679964b8b83e1bd20e5c89a4c92ff7df5da52aea43526ea	/Library/Audio/Tunings/D321/VAD/d32_multicam.propstrip	Apple, iPhone XS IPSW
+a	0644	0	0	1cd2894ea9409d2df9cf9cc0e37736e8132681ab128d67d0d98f6dc185e84101	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-agc2-appl-pspk-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	219aeb61923764c3118698b8619257769bd68a3ecfaf2c2fc019d34a86ffa614	/Library/Audio/Tunings/D321/VAD/d32_bottom_mic_voice_recognition.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	2323107d3143ba218f6424ed0f90bd254b959882f49c27fb7015caf9a3fa530f	/Library/Audio/Tunings/D321/VPV7/d32-phpB-pmbi-vmsc-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	24a2fcf47e0fcf2ef08972cee5db4d660145cc6b44c4e53cb9bd20e6b381fbd6	/Library/Audio/Tunings/D321/Haptics/MicroTap300Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	24c10ac121d8884e9e0d92e28ce427913f6edf4662da22ed8e70118f5d42e0e6	/Library/Audio/Tunings/D321/VAD/d32_speaker_general.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	25a083b922b621db8ad1924bec78780e4e42381b34a42e4de1a1a1bbf9a4a0b9	/Applications/Camera.app/LaunchPhoto.nib	Apple, iPad IPSW
+a	0644	0	0	26a8a7484c8026d3375080b99b3c13770b4b2bbc491f19a3b3153de8623c79e5	/Applications/Camera.app/Metadata.appintents/extract.packagedata	Apple, iPad IPSW
+a	0644	0	0	273c71ae1b160e3e6db11bf397a5c8863e33ce3ac04e2a9b135a1e036dbb9d3c	/Applications/MobilePhone.app/Dialer.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	27fbdc011f36c09fb5b642fef83001ac0d954332d34e0c35ddf93ff8298d722b	/Library/Audio/Tunings/D321/VPV7/d32-phpB-pmbi-vmsc-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	28212f3f2d827abb99ede83971643155927b7999de2c2946be572342302909cc	/Library/Audio/Tunings/D321/VAD/d32_beam_mic_measurement.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	28fe60386122ebcd7ba99bcd4f7780b67d2a5b97aced7e72daaf555385fa2176	/Applications/Camera.app/InfoPlist.loctable	Apple, iPad IPSW
+a	0644	0	0	29cff2e0dbdf0dedb641200afa188809f4e154a15f494109b8c97706c6b4a863	/Applications/MobilePhone.app/Base.lproj/Default.storyboardc/Info.plist	Apple, iPhone XS IPSW
+a	0644	0	0	2a257a701ebf9e13f80772e01471a9aa332ebe35b942a19c73e27c9939ff3e01	/Library/Audio/Tunings/D321/VAD/d32_bottom_mic_voice_messages.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	2b1329570df6804b6dbf5c86330f964f2dc4e374ecce2a1214da90112ef9ca32	/Library/Audio/Tunings/D321/AU/d32-aufx-nnns-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	2c015b71ecc2f688923efab155fed937c6f3daa6e3f3ea29d09fecf23b4a8147	/Library/Audio/Tunings/D321/Haptics/hapticengineconfig.plist	Apple, iPhone XS IPSW
+a	0644	0	0	2d280aba11c8a066ad7715cf3963df67c32dea60c88227dd645ad9eb56730933	/Applications/MobilePhone.app/Base.lproj/Default.storyboardc/UITabBarController-e8J-XA-xhn.nib	Apple, iPhone XS IPSW
+a	0644	0	0	30d85d839c8bab18e8f0843949076071e817e3a4d3bfaf2d6ac96defc9d2e048	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-egt3-appl-pleo-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	319694684db20af4732f1e87c8a231f4aad317e97a1670b4b87d792b630a7f85	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vs08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	319694684db20af4732f1e87c8a231f4aad317e97a1670b4b87d792b630a7f85	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vs08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	31e01d04f949ffe0402d4b6bd8f5fff25cef1a8a6ae68db7e84f2457168d0fd9	/Applications/MobilePhone.app/DefaultDialer-375w-667h@2x~iphone.png	Apple, iPhone XS IPSW
+a	0644	0	0	3296f95b9d5690775465ab801fa1020ad54c5f13793063eff32e6c4a555cd985	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vo16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	3330e077044b50401d616ce14d4c172b1916ae5cdcd8b4c5b2cd94ab4514f654	/Library/Audio/Tunings/D321/VAD/d32_mic_peripheral.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	3348893e8c493dcaabe923e72522eb6be1482e72c7974bf21c6a4265ea46d2f3	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-misc-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	34bca181afbaed8d0e700edd56b98112ab7d0a7e4c2a857a3d5c36791e8e911f	/Library/Audio/Tunings/D321/Haptics/MicroTap200Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	34e91a0f4fa2b597903ed56bdd09f5cd4192aa028def197998278be96fc351d9	/Library/Audio/Tunings/D321/AU/d32-aufx-drvb-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	366bd0915dc0bfa3f28c7d346ed26ec54c81c2a0a65f76f802c7e7c7703896d0	/Library/Audio/Tunings/D321/Haptics/MicroTap125Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	37b2f450d7c9843d827456a547a0a04a6ab792e65616d99e78bb266c2cdd2676	/Library/Audio/Tunings/D321/VPV7/d32-phpB-pmbi-vo24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	383fea8f211bdc05250aa9b216f008c6ebbd8794347931c0603477c361e5744f	/Library/Audio/Tunings/D321/VAD/d32_speaker_latenight_movie.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	3afbb6dedd0765ad835ae47a9652f91382dd58452104f0462415b1a697c6a1ec	/Library/Audio/Tunings/D321/VAD/d32_mic_spatial.propstrip	Apple, iPhone XS IPSW
+a	0644	0	0	3c15bbb9d45024b1f4b810342e10ae470f527e872ea9e56981104feb2e2a387d	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vs08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	3c15bbb9d45024b1f4b810342e10ae470f527e872ea9e56981104feb2e2a387d	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vs08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	3c727b0f043e463c0227db49cef54c5567715986d08a46c98923c9bb73585e5a	/Applications/Camera.app/Extensions/LockScreenCamera.appex/_CodeSignature/CodeResources	Apple, iPad IPSW
+a	0644	0	0	3c727b0f043e463c0227db49cef54c5567715986d08a46c98923c9bb73585e5a	/Applications/Camera.app/PlugIns/LauncherControlExtension.appex/_CodeSignature/CodeResources	Apple, iPad IPSW
+a	0644	0	0	3dd9e1086dbef95b993386b014edcff6b3c89c39c401f72298cb8aa2d0c86839	/Library/Audio/Tunings/D321/VAD/d32_back_mic_measurement.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	3e3193fff3b4d68b79c3161f66b8921920736042e25307c62cf19bf874680a1a	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-axvd-appl-phpB-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	3eabf550b646efb8068ca7ae0b3e4d7c41924cf98e05df0f65222f7528403688	/Library/Audio/Tunings/D321/VAD/d32_speaker_ringtone.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	3f5e49776f06db186e7d72f484bf2c4239064eac03cafafdd40b63deea160e08	/Library/Audio/Tunings/D321/VAD/d32_speaker_movie.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	3f7e2e6880bdb7cce9f10a01f1a7fb72028e3e5b5bf7d60665255a52e6e5c05f	/Library/Audio/Tunings/D321/Haptics/MicroTap80Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	4163310856beaa705ccd606934353ac9e88ed27f7e7467655cfbd25fc51ffe14	/Library/Audio/Tunings/D321/VPV7/d32-paps-pmbi-vo32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	41d6834236585baf274ac82442f2b967be4f9e62235ab789cd7c17a5e5a047fb	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vi24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	43f48e3f8beb198afad0d531d080b45508d0e0486effe3b434fec661251ab542	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vmsc-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	45ecf076c33f5bb514237ef49a57732d8ea5b0dca634f5c6cd80c0a7d19ee247	/Applications/Camera.app/Extensions/LockScreenCamera.appex/Info.plist	Apple, iPad IPSW
+a	0644	0	0	46057605a4e3e5826aab97c8d9db33040744d3091f043149828f6fe02c42b9ba	/Applications/Camera.app/pptSignposts.plist	Apple, iPad IPSW
+a	0644	0	0	48f79664ad63b0da342cac69c4a540693e18441e7b7979ab7b8fa64ba9410f41	/Applications/Camera.app/Extensions/LockScreenCamera.appex/Metadata.appintents/version.json	Apple, iPad IPSW
+a	0644	0	0	48f79664ad63b0da342cac69c4a540693e18441e7b7979ab7b8fa64ba9410f41	/Applications/Camera.app/Metadata.appintents/version.json	Apple, iPad IPSW
+a	0644	0	0	48f79664ad63b0da342cac69c4a540693e18441e7b7979ab7b8fa64ba9410f41	/Applications/Camera.app/PlugIns/LauncherControlExtension.appex/Metadata.appintents/version.json	Apple, iPad IPSW
+a	0644	0	0	48f79664ad63b0da342cac69c4a540693e18441e7b7979ab7b8fa64ba9410f41	/Applications/MobilePhone.app/Metadata.appintents/version.json	Apple, iPhone XS IPSW
+a	0644	0	0	4975f22974fe58d02664e65f222a88f3d830521ced690573fb1656b50fa71c02	/Applications/Camera.app/AppShortcuts.loctable	Apple, iPad IPSW
+a	0644	0	0	4a0c15f10e594a6c6c2ab95ae35759fd2fabca27ffab463cd01890fa4f831de4	/Library/Audio/Tunings/D321/VAD/d32_bottom_mic_hearing_accessibility.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	4a2bc6fcbe3cbe5f274db52675a5e9dd7aa9b223e22d43d7ffa5ccd5e7cce6df	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vo08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	4b837a2713a5d13cf018713c285a8a0ea2b778ea7c7a7df5659139645b99c432	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-misc-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	4c1d70be287055a1e72e372af4f1fc8d630a85e36b3857cd7cdedff15fc99474	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-res5-appl-pleo-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	4c5bfa6f8ca92474d7f4322547105bd6dc785da8e7b1acc9408821bff306b45d	/Applications/MobilePhone.app/PHCarPlay.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	4ccb3c95d07b0b08ef3fce7be567ddc738a800efd1520969f33c40e19f7c0586	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-viso-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	4d1ea0dd9223050bfbdfd63ca36a06bc2881b57c7dd45d5db822e927d32794dd	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vo08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	4fb78750697299b7b0f55358bfd0b7f919b2726dfa1db4a7bc6d0061436e97af	/Library/Audio/Tunings/D321/Haptics/MiniTap300Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	515c4d572c6a65e2dd2f4337c649449222dd91fd6bec89ba2398fe1d4b665c03	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-lec5-appl-phpw-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	52742f3aa0632bc10fd6e0607a98217c279ea894dfcf3b780572ecd80f5f2c5a	/Library/Audio/Tunings/D321/VAD/d32_mic_peripheral_sender_all_mics.propstrip	Apple, iPhone XS IPSW
+a	0644	0	0	5303b9e3c5d9a695422f280a91aa4be903430a0867e4f9637013b2bd0b25d0ae	/Applications/Camera.app/Info.plist	Apple, iPad IPSW
+a	0644	0	0	538d767531b4230257f715728d5d08ca294eb329e2d32661a8482861ec06a1d4	/Library/Audio/Tunings/D321/AU/d32-aufx-spp3-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	54d3cb78db5d89b03c35b4e8713432303f416e5a12b9290ff1a1b7c63a53ae69	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vs16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	550c9b5cb40931a28c896fb7b5724df384fe7dfc39899f18245a76205ebd1071	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-egt3-appl-pspk-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	555474b860cbb454aa44a7a1df54c4b26a3c4bf7d0ca00d1d0d52a76bc7ed261	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vi24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	55a7038eb63be698319b647400a02cc96ff4ce8f9d7069c4b076a97fa136fe10	/System/Library/PrivateFrameworks/TextInputUI.framework/KBLayouts_iPhone.dat	Apple, iPhone XS IPSW
+a	0644	0	0	566a911f78f9d2450262f31673fb7a81995b33c21d387d4be078886fac30c0f0	/Library/Audio/Tunings/D321/VPV7/d32_far_end_voice_mix_stereo_phpw.propstrip	Apple, iPhone XS IPSW
+a	0644	0	0	567b1af0c4e538426d9a7e22340a451d8036513e48416737bfed7c0272be0c89	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vs08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	58ecf003d7ad5c6c6221e67180eec6d327ae8937e12e67e9eae269211d7905a2	/Applications/MobilePhone.app/DefaultDialer-414w-736h@3x~iphone.png	Apple, iPhone XS IPSW
+a	0644	0	0	59149a1859706eecddf1e3923a8de30dc2be141d15c3d72467daab4364bb9ac2	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vo16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	5b3d1750ca92c89471ed9205b6ded0ee7430b2d9a6b6b6e964fdcb8148428797	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-lec5-appl-pspk-pmbi-ulnk-spac.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	5b636791e0471d09b29fedfcb661bd0e1c659e938c67862e04f330fed4aea63e	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-res5-appl-phpw-pmbi-ulnk-spac.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	5cd7eefc1eecc445972294109064ef3853e41f49c1925ec6d4db1b26e8771197	/Applications/MobilePhone.app/Base.lproj/Default.storyboardc/0BE-e1-9IJ-view-j8C-Mr-Dbk.nib	Apple, iPhone XS IPSW
+a	0644	0	0	5dc552a1076113fd06e6b88745b3f6943883ea98396d303fda2921e8f080a6e9	/Applications/MobilePhone.app/VoicemailUI.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	5f3fe560f881ddf4947d8a26ad1674f3af9ee117005022c61c2766d13ca11749	/Applications/MobilePhone.app/MPKeypad.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	60b0ae7d434d2ab2d8052a8c4a37d2c65ce2b9411bb651a53ee044c48f0dc0e1	/Library/Audio/Tunings/D321/VAD/d32_bottom_mic_measurement.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	6127776c23256ad8b829a424af6dd6ea13711d851abb87cf31b70fbcd3728341	/Library/Audio/Tunings/D321/Haptics/FullTap270Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	61abad6bcbc2c92e23d0b4a110d625fe8d6d36076825ca0c5ba77795faecbfc6	/Library/Audio/Tunings/D321/VAD/d32_mic_peripheral_sender_all_mics.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	6251f720cabaef70f0b656534019ef8d6943810ac11e93fc51f673cd637837e2	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vo32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	62dc66f7228070b4111835db08d108b220282ea5bacd956ed4777a02709dbe8d	/Applications/MobilePhone.app/_CodeSignature/CodeResources	Apple, iPhone XS IPSW
+a	0644	0	0	63d518d67a71ff933c6eac56e2e392058d70126121a9a5b792fd522d78e8a19b	/Library/Audio/Tunings/D321/VAD/d32_multicam.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	640ea394568b079663920c3493654886827924fa37ae3238233298932c5353a7	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vo24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	65b552acab73d88486564e8bc8acd080d5b966a87fbf1ae09697aacb5706a8dc	/Library/Audio/Tunings/D321/VAD/d32_mic_peripheral_sender_all_mics.dspg	Apple, iPhone XS IPSW
+a	0644	0	0	6679662d99f0d6a637cda31a07168c1f205eb06d8ae406570876a0f73e379470	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vs16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	6699d440011ba50a3f0f61d4726914f54117f54a4c3cd34de9e8754d494b3165	/Library/Audio/Tunings/D321/AU/d32-aufx-ocns-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	6729afac1009cad84bcf94d34bd9efa69cc4fafb1369f629b2174b9a4bec8a06	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vo16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	67cd23053b00a4df9a4c8987858e5adf2d4c76c50a297df3edab21060aa1b3e0	/Library/Audio/Tunings/D321/Haptics/MiniTap230Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	67ea8cc227b48014a1994a170e9ee5044135d765d6c43293acc11e901b12db30	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vo16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	689ac7ac3183b9b1223b25d8ed94311b078aaf6f441d66bd87d8761d33b7badc	/Library/Audio/Tunings/D321/VPV7/d32-paps-pmbi-vo32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	68a41a8cf78b907769867f4281a060f6605725b61fd3a7f622177a6b8e1da59d	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vo24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	69d7b10d5316fd2f45a4e9d17722fd1a5be09d42216b604896ec4982407710c8	/Library/Audio/Tunings/D321/VPV7/d32-paps-pmbi-vo24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	6b306a8c52b6ad6510ce68dc41f72d81a93f6d4a162a2fe532f8a25493c4eb75	/Applications/MobilePhone.app/PHCallHistory.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	6b35b6f8287fe8d9b6fcd5779e5f4d6fe6db82f6f9180da1ffc322c5c8cc7f2e	/Applications/MobilePhone.app/AppIntents.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	6bba0729bec211e802ee299ecd53f52f582630b9fad97b6d5aee444ec6543781	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vi24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	6e1f052a613f6336ef4dead4f502d2cf8fc01c8408d2efe12e9f990f9f84409c	/Library/Audio/Tunings/D321/Haptics/FullTap125Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	6e9a4bd64082d7036872f5be553d5eb88561a5c637299995ae0e4e63f7e7a2f7	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vo24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	708fc258f73fd35fcf6baf94e4e6f5d9ef49acf6e546b48d9caad6e8d601f8e8	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vo32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	71c871166849b6fcc8d85f0340d8ebe54078c3cf3ae200f887aa8bc73ef03e7f	/System/Library/PrivateFrameworks/CMCapture.framework/D321/CameraSetup.plist	Apple, iPad IPSW
+a	0644	0	0	71fc4733ee6ca804207cf6b6a46e87955ca932646126a352658802ee9c091685	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-misc-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	73634bda5f0bc87ff2b07bf8985a1fcc75623762134ba0aeb38b61f26c81ae5b	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vi24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	73acd245e5c58257bedd21490e22b1e479fcd7baced4b59eefd8b4b8274349b7	/Library/Audio/Tunings/D321/VAD/d32_mic_peripheral.propstrip	Apple, iPhone XS IPSW
+a	0644	0	0	74e433d8f436466cbc83a7f6306f6a01dd0e1f9a9e3ee04a912c5195de3817cb	/Applications/MobilePhone.app/Voicemail.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	75864d047f5786683f1ef22b20eba847afefe91cd45b089f3de42223173fffb1	/Library/Audio/Tunings/D321/AU/d32-aufx-nnet-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	75b40c7f840f878e809c53d66574590c00cadcade85f0cf9081cbee7ae5f0d52	/Applications/Camera.app/PlugIns/LauncherControlExtension.appex/Info.plist	Apple, iPad IPSW
+a	0644	0	0	7714d16e93c28dcb61340f049752514baef9d85a74bd5cf5f5bc58f4aa30c526	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vo24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	7719bf4ee6167aa39d39294a0e07497af4b0092a09b98e5fb42cc6e3598f3df5	/Library/Audio/Tunings/D321/VAD/d32_mic_voice_recognition.propstrip	Apple, iPhone XS IPSW
+a	0644	0	0	77918e87cae8514cc279c98d2083e68e7c6ef69439c753cfdc51cb0f31e8fab0	/Applications/Camera.app/Metadata.appintents/extract.actionsdata	Apple, iPad IPSW
+a	0644	0	0	77a38e1675ba881d8b3e3b2abda5749a5bc0e0eee83a0d6f35ba4eba0f33b81e	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-lec5-appl-pleo-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	7a4b2d7050635ebd6c1cce9eded9188efc16873ed3f7c189ad3209e84c5459ed	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vs08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	7a9491770e455cb9b2010900c97ffb354ff8afa2a50a853d801ae7083a7905db	/Applications/MobilePhone.app/Localizable.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	7ac5d7fccff5b5a3e386d92f77c51cd7824ce917f0ca158b1c9b3fa66756d1ee	/Library/Audio/Tunings/D321/Haptics/FullTap230Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	7ad93e65a95fa37170a13582b3116828e96e7363f0f5bac48811e70cfb91931f	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-viso-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	7d6735a43963346772f8a13cfddc5b281cdaf2e6473a6da4bf048a1083c9ba48	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vo08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	7def193f9a9240c117a3819fd3132ed2863168b9c60eb149e2337d0066da5a9c	/Library/Audio/Tunings/D321/AU/d32-aufx-nnet-appl-scsb.plist	Apple, iPhone XS IPSW
+a	0644	0	0	7e3d9c4adb4a89ad52db531fdb92ace61024be729067e6b52e0ff36468a6e3aa	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vo08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	7f1c4342129e0abf0ea8060bd6607b46d7dd42f30fd55f96db7be4841e5e2dd7	/Applications/Camera.app/AppIcon76x76@2x~ipad.png	Apple, iPad IPSW
+a	0644	0	0	7f556478470ee6af8fa939cd5ef45994c2a6fc5c0c7c438ed1006113f98f27a5	/Library/Audio/Tunings/D321/VAD/d32_front_mic_general.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	7fa56389ff29d1ea7fe1dc2b9d203445afff2131f1c661b8a8021a1bc03484eb	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-misc-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	7ff2a4b08f418b0cd509c72910de77e39dc838f3453d4554c3fd2b4f20f0317a	/Library/Audio/Tunings/D321/AU/d32-aufx-bmnf-appl.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	80e3c304802abd81d93e54128506f250949bf7c0d95b916f5075ee5463e2d123	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vs08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	818d0365326f4089477f686e87ebbf488fa3ed65949289a9e5f38221e7b2ead7	/Library/Audio/Tunings/D321/VAD/d32_beam_mic_voice_messages.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0	/Applications/Camera.app/PkgInfo	Apple, iPad IPSW
+a	0644	0	0	82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0	/Applications/MobilePhone.app/PkgInfo	Apple, iPhone XS IPSW
+a	0644	0	0	828d719e6353e00f3909fd2f2d852a5ca4306ed65dc855b8f372e8014100b305	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-res5-appl-pspk-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	82c3af6f6ea3e7c83ddb7ed1ac432504d659aaab5104fb137259c7162dac99fc	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vs08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	83a5068ddc10231597c5a30ad0a4db9626cb403df1b569bf9784df137cbee649	/Library/Audio/Tunings/D321/VPV7/d32-paps-pmbi-vo24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	8457acbd6b1477e743f17c38833605f139c32c79c04e5da2653dbada1b13991b	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vs16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	8513d0b2555245cbf28a27a11aeb211947ac3b330335b51289e46c51e021d750	/Library/Audio/Tunings/D321/VAD/d32_spatial_video_recording.dspg	Apple, iPhone XS IPSW
+a	0644	0	0	85713d522c77ebb7bff8c8e0dd8b9c18f35f2810c3999eafe73c0b01a7becfbf	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-misc-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	8986604b36f678b772f575ab33d0e37ffaed67a41edc9204c0086b5b54a17930	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-viso-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	898d44ba99a4b676ceeeda7bce972d64ed469ea8ee9e6299dab641d215524357	/Library/Audio/Tunings/D321/VAD/d32_back_mic_general.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	8998240d6ad6af383a6934ea9034f1af40c4e3a562061436a6c8e7ef21297f7a	/Library/Audio/Tunings/D321/VAD/d32_beam_mic_general.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	89d4005c6704d2f5ed38c44dfbe0fade1d04d145bc5ece20d4621d0731e9f2d6	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vo24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	8aeb9e45009e232e86ec2d667ba12b8f490b7f31214a17c07954d86695264cdb	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-egt3-appl-phpB-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	8aeb9e45009e232e86ec2d667ba12b8f490b7f31214a17c07954d86695264cdb	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-egt3-appl-phpw-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	8b4df43f57c7497f3a4ea71db308c15ab58d4d40f495ae73918e5e21ed038885	/Library/Audio/Tunings/D321/Sidetone/sidetone_receiver_8000Hz.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	8b90cba32bdd3af0d4b10c56ef956d9fc1f2d32584e35098488bc3fb4f389995	/Library/Audio/Tunings/D321/Haptics/MiniTap270Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	8bc0eaa5678f1b7c77e51517893e0a2a596618697c9b69042d9d79ca44ab9af4	/Library/Audio/Tunings/D321/AU/d32-aufx-sens-appl-bf.plist	Apple, iPhone XS IPSW
+a	0644	0	0	8d0eef1ddb6733df896870f730c908264ce0a44c4cac55ea2cebf403faeffa2e	/Library/Audio/Tunings/D321/VAD/d32_speaker_latenight_general.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	8d17aeb9e0cf91f1881b9b78b51aa5df14527e7878840f7a75fcdb3605ec4772	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-agc2-appl-phpw-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	8ee6b446f500382c9993fc859ce1f23db99be0aad7ec2908e2ff6a879b352b14	/Library/Audio/Tunings/D321/Haptics/FullTap80Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	8fa599c7aa59fadd721da3d2c9ea4739984ea2b721187d1709d6774706912d22	/Library/Audio/Tunings/D321/Haptics/Keyboard-Key.wav	Apple, iPhone XS IPSW
+a	0644	0	0	90277101e613adc2b4860376a37d963ceb9bac07176241b8502df8c24e4e034f	/Library/Audio/Tunings/D321/VAD/d32_speaker_measurement.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	92770582170317baed622e9377c5b030fe152ee235d4d18a38e11bdfce023b1f	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vs08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	92cda5e00237bda754fa45e4cc0108009c050c5c6e53d260e6ef848a6cd1ef1a	/Library/Audio/Tunings/D321/Haptics/MiniTap80Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	950cb6b76c9a76f5f4e6ffa3d117c505be2bcb0bbc3a068beb23b8c893319d39	/Library/Audio/Tunings/D321/Haptics/Keyboard-Delete.wav	Apple, iPhone XS IPSW
+a	0644	0	0	96038066dad880f1b3f9b6930a0b68371c440a18f8739b0417528705663e4cb5	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-viso-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	96e86818886382e843d8eec00a2e4b68e2cf3a2ec200c36a74ba0e5b2f8bf735	/Applications/MobilePhone.app/PHRecents.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	96f8821a998853c6170d51b400f03f3c1237ffbac643195cb7c8765461cef131	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vo08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	97887e0a993d59bd90e29712e79eda2cefe9623ff70402feee3b90bbbcdf8da0	/Library/Audio/Tunings/D321/VAD/d32_speaker_alarm.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	99064e2bc8788de659ba7d42d057cbe1ca150ff3794fd7ab49939fb592eba2cb	/Library/Audio/Tunings/D321/Sidetone/sidetone_receiver_16000Hz.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	999e90a14eaa40acd08afa8eb49bd29c578679382d41049c7216cfa36dba5492	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-egt3-appl-pspk-pmbi-ulnk-spac.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	9a907033cfc4c3e444d24f7920ebed3fe8178a350d1dc0626db21927b5e42edf	/Applications/Camera.app/PlugIns/LauncherControlExtension.appex/Metadata.appintents/extract.actionsdata	Apple, iPad IPSW
+a	0644	0	0	9b55db144ad7283b5c55ea7e1daa6e1e3ce4aeec735c3f858ed825c29d6163eb	/Library/Audio/Tunings/D321/Haptics/FullTap150Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	9bd577f706280988a9a8ef9d6524d484a4bb0bec07c312006e4e0f0295dfb2ac	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-axvd-appl-pleo-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	9d577542a3ea39609c975dd000a1f74530eb7d336acca8a9bb8d72e3c331ce0f	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-viso-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	9d577542a3ea39609c975dd000a1f74530eb7d336acca8a9bb8d72e3c331ce0f	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vs32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	9d577542a3ea39609c975dd000a1f74530eb7d336acca8a9bb8d72e3c331ce0f	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-viso-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	9d577542a3ea39609c975dd000a1f74530eb7d336acca8a9bb8d72e3c331ce0f	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vs32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	9e070d97b708587a5d0715e67be0ec8de0352f4728468bc5c5cbd426a46ac9a3	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-lec5-appl-phpw-pmbi-ulnk-spac.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	a176a5479e945d22b77a1dcde365ab489ac84bef232f7362d3dd92a6280828e7	/Library/Audio/Tunings/D321/VAD/d32_mic_voice_recognition.dspg	Apple, iPhone XS IPSW
+a	0644	0	0	a2393c5c90c6368454a8dc45481ce2f637ca8139c4eab1a89d4f26e3d79baf47	/Library/Audio/Tunings/D321/Haptics/WheelsOfTime.wav	Apple, iPhone XS IPSW
+a	0644	0	0	a2dd2bb273b25dd82ae1573c698d2a75c2d5e7c8991da721cc40ffe14e22e300	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vo32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	a3926aa3f22ae77f32db83a32013c0a608f0437fc19e29c2534c66d4a80b2656	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vo24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	a3f848ac74bf3b97ce85886fb550cf23f5195b1b490bb154fefb2fd1ade7afa8	/Applications/Camera.app/PlugIns/LauncherControlExtension.appex/LauncherControlExtension.loctable	Apple, iPad IPSW
+a	0644	0	0	a428a562600ad630cca26e61651bb3a8e04046547e8690174387a7ad43e2b980	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vi24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	a4b967a8fd1310747ec8278200d035cdf96183b606b4bb92ed66a190f3ca80ae	/Library/Audio/Tunings/D321/AU/D32-EVT_GenSAD_4mics_DSB_16kHz.plist	Apple, iPhone XS IPSW
+a	0644	0	0	a54689d66ac718e5ae0e23ed53231d8734eb39e15d47bc84c2ae8198507cfd04	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vo32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	a5ef68af1b5b384b3b659904826698e218b7922b5db03af1d0554ebac8e4fcef	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vs32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	abefa844ff808ab07e271695576102f73e6f1dc519903d283e47033232e93fe2	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vo32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	ad6843c27fb7177c4c6ed85062ae8b47719eb734d88e4845b576c80b117060f9	/Library/Audio/Tunings/D321/Haptics/MiniTap125Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	adf3a4ef1907bafa9cc2c73b7bec8dbc690e5b0113f494a85b1bbba416eee6be	/Applications/MobilePhone.app/AppIcon60x60@2x.png	Apple, iPhone XS IPSW
+a	0644	0	0	af2bb1ffbd63022b7c4bb259357de0f309320d13ce509a094b9baf669a9a0cd6	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vo32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	b0b55d70de5c126fac34a4b59520bfb3973c543ad505c6720ae04cb5a5a168e2	/Applications/MobilePhone.app/Default-414w-736h@3x~iphone.png	Apple, iPhone XS IPSW
+a	0644	0	0	b0f9d7d2e3415ab65f556ad6ad38db178cd3faac057203cadbe35f72b47b1d98	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-egt3-appl-phpw-pmbi-ulnk-spac.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	b326b56e9fdeab93cdbb0d2e59b6f0571654cb939b6fd8d1989b3cae171b60c8	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vo08-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	b49e81d5cf44969525e87f65277ddab2ad4b5b174e1357a3e0e104832f87b3b1	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vo16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	b5b31c255262c791de91517538f3602857e2aab6e6e54593f10f35d63048ba97	/Library/Audio/Tunings/D321/VAD/d32_bottom_mic_general.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	b64d33f46429ee586695a1e6acce34fafbd72d0a256247169dbc61de6c3c9028	/Library/Audio/Tunings/D321/Haptics/ReflectionDrone.wav	Apple, iPhone XS IPSW
+a	0644	0	0	ba0db9bcd31026a4a0baf96ad68af632dfbc2ba930fcce7d99ad5e9f515eeb09	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vo16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	ba7cd36d61a82e21b62297ebc1b2ef3200a1ad9a8c39835387b5c2472aa8536e	/System/Library/Audio/Tunings/IRs/D321/d32_XTCIR_default.ir	Apple, iPhone XS IPSW
+a	0644	0	0	bb20eaa6d59fb39b99e59529f153e3d0576d70eea707579f02e0594b7035738d	/System/Library/Audio/Tunings/D321/AU/d32-aumx-3dem-appl.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	bc81a782ad2eab84e1a559a1414b74e720aedaeb58d04597b819f3c0922c6b07	/Applications/Camera.app/_CodeSignature/CodeResources	Apple, iPad IPSW
+a	0644	0	0	bcf6432eb494c34191de0adac451b49980e2a27e055e96a81938812084cc2169	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-agc2-appl-phpB-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	bcfb84002bbd29baf6290bf0dcff5273694f03d9ccab09abd3d661b7e416e786	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-misc-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	bdd79f44d884a7194b739f0de4c2c85ead32672bc93a68622f17522e5ee8c420	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vmsc-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	be0b5dc9d4f798e2168983558d1da077abf80010293c91fff33710f1e9978d07	/Library/Audio/Tunings/D321/AU/d32-aufx-bem2-appl.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	bf1c3b483245d22a1b7255dfc7ea23fbee6aafd03230cf4b8e0647af0b4d926b	/Applications/MobilePhone.app/Default-375w-667h@2x~iphone.png	Apple, iPhone XS IPSW
+a	0644	0	0	bf61953bdcf24c3537ce3042679ca6f8d6028f55b0b9682311e2cff094de17a4	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-viso-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	bfe6891d301dc20c3fb101a81401312631eabfc511db9b9a454fed095ee03853	/Library/Audio/Tunings/D321/Haptics/MiniTap200Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	c005bed7e1d70ad6de37cc35a24a7ab4eaf8550a5271a449dcd40459b2ed58f4	/Library/Audio/Tunings/D321/AU/d32-aufx-firf-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	c0dbecceb7c9b07d17b5693ebadc86e410e7e5dfb34bea8b368c04a84834b7c1	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vo16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	c1a4b929765d26ec05ceac82278dba3cab31162bcf26cffc1a6936aa3cf76f26	/Library/Audio/Tunings/D321/VAD/d32_actuator_general.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	c21a5ed4c48dd1fa44ed7f67202c188ece4e1a479cb7e04548ded822998fc198	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vo32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	c22a81741182a70c1c1a489d3f26dd6644ebde6e760b903cd9c800c2d8ecd505	/Library/Audio/Tunings/D321/Haptics/MiniTap100Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	c2d1214e4bc4a703f633d8dfc276256962aca76958d762b04833e00e7da896c5	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-viso-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	c3d62eeae6ab9e37889087881fe64e2344d222f77c4bcf0f5e4a639f3584d52f	/Applications/MobilePhone.app/InfoPlist.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	c43b3f7b31e5d4a6b24edd2964fee562d34895837ae6b15377935afb74d3cd5b	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vo32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	c4488fea86e9b9623c1508cd3d8da01ce0d93252d73c276b3d4fbe1ca64fe0d6	/Applications/Camera.app/LauncherControlExtension.loctable	Apple, iPad IPSW
+a	0644	0	0	c78a34f7820e90e666eb6a447e1108ed09432780723e7591b4603a7615ef8edd	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-viso-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	c7c8deadd99b9896a0cf327f01d13115b440537f134193a428c66e56b17097d9	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vo24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	c874c941482f87fcd980dd26ce604c92bdf98536af87562b3eaac6b4f7661900	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vmsc-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	c98b49c31b9a23953979b3cd9163b9252f2b837a6e0abfb3fbc37b764b6aad51	/Applications/MobilePhone.app/MobilePhone.plist	Apple, iPhone XS IPSW
+a	0644	0	0	cbf2810bab703f5a19022c3f23a8f36165bafd2a50059c7a413770588a2d4082	/Applications/Camera.app/Extensions/LockScreenCamera.appex/LockScreenCamera	Apple, iPad IPSW
+a	0644	0	0	cd071b50b7cedfce06e07787a2305a29f348470cde2b0acd781ebb01ae7d4c13	/Library/Audio/Tunings/D321/Haptics/MiniTap150Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	cd11a8a995abc45454e9848ad1cfbd803c1c02dd90452261b1033e509eaaba40	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vo16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	d0d27ded76faec5f8fab47cb836efa78bd02cf4bb559fc11acd3348ef961776f	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-axvd-appl-pspk-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	d17070bafedd158c039bf841bd2df432aa51c56dbcef187f0b2c478539487cc2	/Library/Audio/Tunings/D321/AU/d32-aufx-spcp-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	d1c110aef0d990927cf72cb7581a10cdbfe5b174ed49276220fb11aedfeb8f93	/Library/Audio/Tunings/D321/AU/d32-aufx-bmfd-appl-LSBR-back-foa-spad-960-35dB.plist	Apple, iPhone XS IPSW
+a	0644	0	0	d223649ac55cd9bb54e22d745bcdc846041c375b21986b34a4935d159aca1efb	/Library/Audio/Tunings/D321/AU/d32-aufx-bnfs-appl.plist	Apple, iPhone XS IPSW
+a	0644	0	0	d23f6260483509a029baee5852ff3d33aa84e9961d99aad0a876d93c41d1299f	/Library/Audio/Tunings/D321/VAD/d32_stereo_recording_no_tap.dspg	Apple, iPhone XS IPSW
+a	0644	0	0	d2b2782ab64c265cbddd4200d92775ca9186667a1f117c77aed9459cf24ee49d	/Library/Audio/Tunings/D321/VAD/d32_mic_spatial.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	d429163570cf51f5ab1218a1389abd8451a7377eef7ef0c9691498728e2aa90d	/Applications/MobilePhone.app/Favorites.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	d4cffd8b9aa08747cb95cce21b70071a8b388ab5563acd2a3ef96d7bbf37e1d1	/Applications/MobilePhone.app/General.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	d4ffcd247dc4f43298390ad8ecdb438da64359dcfbdc54b75a2134c05f00d756	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-ftac-appl-phpw-dlnk-shtp.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	d5144b57ebe6eae0b22122fecc060de030a90d07a6af5d60b7dbf9b70cd7284b	/Applications/MobilePhone.app/FaceTime.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	d81459c339279fa3e6ca743647279d9037bf9c0919ca7c8dec27dafa91f6e7dc	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vs16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	d8f1706e796f79e5ed1912456e267d984bcf3d1c0eaa92cd56d9d5ce6505d563	/Library/Audio/Tunings/D321/Haptics/FullTap100Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	dc0b784fd130cd5344ca9d0f3e30fa92e96f9ff6e2e6c003da1c4721e94a2185	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-axvd-appl-pspk-pmbi-dlnk-misc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	dc7b0dcbc4947955462b453413c3a7182fde4d2d673c3cf0c595b9e3a5a10bc9	/Library/Audio/Tunings/D321/Haptics/MicroTap100Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	dcb79bf79d84c2b7002476cdb85f0df3d8ddada4918e3c521fd3f09d87f03aa7	/Library/Audio/Tunings/D321/VPV7/d32_far_end_voice_mix_stereo_pspk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	ddf2eb38be697caec9edc2444b05e70f654a51a9d2f89330e4c25a41a29e2185	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vo32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	ded46a05f4733453052ce48664d60906467d890ac6e3fce76af087a0656c17fb	/Applications/Camera.app/Extensions/LockScreenCamera.appex/InfoPlist.loctable	Apple, iPad IPSW
+a	0644	0	0	df26efacc09bbe0b2369f9d760698c91419988fe0436b606c2255141c84c61f5	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vs08-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	e0a4f05b95b3fdd0581dff48225c73b9368823046903cf32e8923a37dc0ac296	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-misc-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	e0a5310c2808fc0f05edc6e089b70ead520b463c922c81f289369796b55f688a	/Library/Audio/Tunings/D321/Haptics/Keyboard-Modifier.wav	Apple, iPhone XS IPSW
+a	0644	0	0	e1515c76a9b430c6420e77de95aad572f5e140ae9ace57218c76c6bd766f1df9	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vs16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	e27c05a3f68bd8dce902c0e71f8f3b729f78a734d5a24f497269f694a722210d	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-axvd-appl-paps-pmbi-dlnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	e4264c3989496740fcdab672159c7a71bfb7cf8dbcb654d3f524bc63ce8824b3	/Library/Audio/Tunings/D321/VAD/d32_multicam.dspg	Apple, iPhone XS IPSW
+a	0644	0	0	e4fd9ed215c3ff7a712f440d7cec7b8b8f129f55bcc1cb6f5b7b36c6c390bd1c	/Applications/MobilePhone.app/Metadata.appintents/extract.actionsdata	Apple, iPhone XS IPSW
+a	0644	0	0	e6fe2cd83e31ee9673b16097ed598efb620603e2b6bbf7d4420704056d5148eb	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vo24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	e838e186e7b3ede034220bca24d6472cd378b025edbc584a92e69ced50714460	/Library/Audio/Tunings/D321/VAD/d32_beam_mic_video_recording.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	e88ce6657b26731c4ba3441899a76bcab5bbf9a11d49ed947c6231ff95d10928	/Applications/Camera.app/Assets.car	Apple, iPad IPSW
+a	0644	0	0	e934992dd7567ffa849d2d9d80cff80f356b29c79b6d51f680c04d32660ee0db	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-lec5-appl-phpB-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	e9a407a1d1799cede3d930aecad3426e54513ddc4545996ad7d0dc0b8470448e	/Library/Audio/Tunings/D321/AU/d32-aufx-nnet-appl-scrc.plist	Apple, iPhone XS IPSW
+a	0644	0	0	ea880327d30a09c219f3984232d2e412d9511e823086d860680d23cface634e4	/Library/Audio/Tunings/D321/VAD/d32_front_mic_measurement.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	eb3ab02e332740e326c59471d90d2e65842e20878b1459050f290025939cde1d	/Library/Audio/Tunings/D321/Haptics/FullTap200Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	eb4e1f42717289e13a1f26eba25ddbb76e7b44a4cab526b001f89ec57abea1f2	/Applications/MobilePhone.app/MPVoicemail.loctable	Apple, iPhone XS IPSW
+a	0644	0	0	ebe636212aef7874a0c69567cad410e17ed75745804baf43d0a41dffc8a9bbe2	/Library/Audio/Tunings/D321/Haptics/MicroTap270Hz.wav	Apple, iPhone XS IPSW
+a	0644	0	0	ec9e5331ffd786dc7b5ad4de987dcc4442e7026f7c1673c51564c00e21427422	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vs32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	ed714919ff6942f69450231e637f411ab00354cb3597542d32a2b98e030c3748	/Library/Audio/Tunings/D321/VPV7/d32-prec-pmbi-vo24-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	eed6fab44f515141f4b4fad1c0b6952c187636bc78401fccb1f652a0f080e0b6	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vo32-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	efd791a22fab88403522b5d9be5cfff76aee1ed66345618de653cb7c6d2fa4e2	/Library/Audio/Tunings/D321/VAD/d32_beam_mic_voice_recognition.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	f08e9ba5c9a2fc9a984395f5268f59f2c04aa26de22e5032c08fa323c7cdbd60	/Library/Audio/Tunings/D321/VAD/d32_mic_voice_recognition_NoEC.dspg	Apple, iPhone XS IPSW
+a	0644	0	0	f1c0f170df643eca6934b82d1d4ad14ea345d60fc219bab038d12a8504e6b270	/Library/Audio/Tunings/D321/VPV7/d32-pspk-pmbi-vs32-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	f33766440984f3f11ae895765307a5da743f0325a825d26644f55b6b36c87d32	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-res5-appl-phpB-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	f33766440984f3f11ae895765307a5da743f0325a825d26644f55b6b36c87d32	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-res5-appl-phpw-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	f365724a36a128a35e09be6b016f1d3b8def5788c7a92e7bc2a3827b531f8e0d	/Library/Audio/Tunings/D321/VPV7/d32-phac-pmbi-vo16-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	f370e2cd91d2da43616a4630e9690ec9176910b7adccd452125885d6b10bc35f	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-lec5-appl-pspk-pmbi-ulnk-medc.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	f492dfcb60aefffcb4e9844ede9415f71ccc22b707ed57f68470760733a225f6	/Library/Audio/Tunings/D321/VPV7/d32-phpw-pmbi-vs16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	f492dfcb60aefffcb4e9844ede9415f71ccc22b707ed57f68470760733a225f6	/Library/Audio/Tunings/D321/VPV7/d32-pleo-pmbi-vs16-ulnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	f5711e5b4324a1b3cfa6a64bfe4e641f914e76f7eb55cd36a45b43dd9e34f1fd	/Library/Audio/Tunings/D321/VPV7/d32-phpB-pmbi-vo24-dlnk.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	f6cefa38c3885b21a4699b20a814b6a92ba0b1c3d021f79608c4588f091e9503	/Applications/Camera.app/PlugIns/LauncherControlExtension.appex/InfoPlist.loctable	Apple, iPad IPSW
+a	0644	0	0	f722bb1ccfeb44a3ab39215dcbb794427c75eabd972ad0ad1565bc5720c16c0f	/Library/Audio/Tunings/D321/AU/d32-aufx-bm2n-appl.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	f98cca6643f0b5083a8b54acc6ada9a71e04b002aac7e008bbc18a71656ff6f2	/Library/Audio/Tunings/D321/VAD/d32_mic_voice_recognition.austrip	Apple, iPhone XS IPSW
+a	0644	0	0	fc0093675d88bb87165da50d4b77912bd128e38c8408ca194e9f1ef36bf3b8fc	/Applications/Camera.app/LaunchPhoto~ipad.nib	Apple, iPad IPSW
+a	0644	0	0	fd94f829217a71f9708812f8c29ecf4942b01e4a05c71d7d009565ad13962d1d	/Applications/Camera.app/AppIcon60x60@2x.png	Apple, iPad IPSW
+a	0644	0	0	fda58f03dae297af76a3b239a2288b01f8be901fb3fc701d52d367790274325f	/Library/Audio/Tunings/D321/AU/d32-vp-aufx-res5-appl-pspk-pmbi-ulnk-spac.aupreset	Apple, iPhone XS IPSW
+a	0644	0	0	fe01b32daa2052bfcc5b0252dbf318e6597184a85a29db3e8726e54193063f07	/Applications/Camera.app/Extensions/LockScreenCamera.appex/Metadata.appintents/extract.actionsdata	Apple, iPad IPSW
+a	0644	0	0	ff52196ebd88b9c68729e66830ff82888d00531473f9b240b6c9d8f8e151198d	/Library/Audio/Tunings/D321/VAD/d32_mic_peripheral.dspg	Apple, iPhone XS IPSW
+a	0755	0	0	b8dcfdf433ca288e3b7743cf2ab6eaf9aefb82eefec7f88e54a2d09a45bce4eb	/Applications/MobilePhone.app/MobilePhone	Apple, iPhone XS IPSW
+a	0755	0	0	c35297bda9eb209edd1d2b04f5db3a7fbdcd995fb29e4e63f51c402ba0394039	/Applications/Camera.app/Camera	Apple, iPad IPSW
+e	0644	0	0	-	/System/Library/LaunchDaemons/com.apple.jetsamproperties.D321.plist	root-tweaks.py launchd edits
+e	0644	0	0	-	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J171.plist	root-tweaks.py launchd edits
+e	0644	0	0	-	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J172.plist	root-tweaks.py launchd edits
+e	0644	0	0	-	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
+f	0644	0	0	0a6b647e3fe561e05bbaf8f9bdeacdf4b01b5efbb99a2307539b75bcc8bfa9e8	/Applications/SMS.app/AppIcon40x40@3x.png	mapple/telephony f562ef5f2
+f	0644	0	0	0a6b647e3fe561e05bbaf8f9bdeacdf4b01b5efbb99a2307539b75bcc8bfa9e8	/Applications/SMS.app/AppIcon60x60@2x.png	mapple/telephony f562ef5f2
+f	0644	0	0	0acf0da01998e2efb90e28bb1762f2616772bb7e51e1a2cb8739d20e8a53a2c2	/Applications/Mapple.app/jailbreak.plist	mapple_app spaced-1.0
+f	0644	0	0	0c19e602f66b820bb8b8139f05fbf44cb702a56d47be0eabde234983687ee0f0	/private/var/jb/usr/lib/TweakInject/staticgallery.plist	mapple/userland c7da2a404
+f	0644	0	0	128cd3d945a1fcf27836d595e8139ee131bea3361fa766a02f6d246dc608fa1c	/Applications/Mapple.app/Info.plist	mapple_app spaced-1.0
+f	0644	0	0	170d88500c8626d09801e65be5996c52cbaf969694ca5db06b697e5b18c60fe7	/Applications/Mapple.app/AppIcon20x20@3x.png	mapple_app spaced-1.0
+f	0644	0	0	237a0650e7bd87aef73caef52a0f9726bdadafeade90c86dc8c4d4bec4518b1e	/System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver/_CodeSignature/CodeResources	mapple/userland c7da2a404
+f	0644	0	0	240a566e7939bea13b2ccdd90e68def133ddda085e3d5d731e04ba09c906f48b	/Applications/Mapple.app/AppIcon29x29@2x.png	mapple_app spaced-1.0
+f	0644	0	0	27041c74b29b6b5030db28885c45b9de03e0fe1ee808ddb4b4246aff023d9333	/Applications/SMS.app/AppIcon29x29~ipad.png	mapple/telephony f562ef5f2
+f	0644	0	0	294c1369d550fe9957cb3e156c7ea851ddca896a17f3c40568357f50fcefb402	/Applications/Mapple.app/flags.plist	mapple_app spaced-1.0
+f	0644	0	0	368c58dc924b7eafddbfb90f346d4092e13907a45bfd822c67ede9be91fb4030	/Applications/SMS.app/AppIcon76x76~ipad.png	mapple/telephony f562ef5f2
+f	0644	0	0	3f8733366e0bd9a53dee94be30d58407c7e57d09c9162a65b07d4ac50a2b3349	/System/Library/Extensions/MappleMTLDriver.bundle/_CodeSignature/CodeResources	mapple/gpu/mali d6e340c5b
+f	0644	0	0	40329281e9966d89ad4eb43291a2e596bdcd7cc71178d6c87fd88e109663a1fc	/System/Library/Extensions/MappleMTLDriver.bundle/Info.plist	mapple/gpu/mali d6e340c5b
+f	0644	0	0	405cb433657556850a1590bf472d3edadbb93dac03c5561e3804720e6394fc4a	/Applications/SMS.app/AppIcon40x40@2x.png	mapple/telephony f562ef5f2
+f	0644	0	0	405cb433657556850a1590bf472d3edadbb93dac03c5561e3804720e6394fc4a	/Applications/SMS.app/AppIcon40x40@2x~ipad.png	mapple/telephony f562ef5f2
+f	0644	0	0	41df0d8cc27d5cd29428f5d5cd061ad94bd3d7be3aab8016da9085e2ae72794c	/Applications/SMS.app/AppIcon20x20~ipad.png	mapple/telephony f562ef5f2
+f	0644	0	0	4a1e44f1ac7ca3c3e06723fa1ab81fc111ae059a3a44d050029d99aa7f913049	/Applications/SMS.app/_CodeSignature/CodeResources	mapple/telephony f562ef5f2
+f	0644	0	0	5225fb5267f264a498b6f43a57b90e4937ec009da9eb1effcf5aa57e2c110820	/System/Library/LaunchDaemons/org.openmapple.telephonyd.plist	mapple/telephony f562ef5f2
+f	0644	0	0	625842ba01dee87f3ff193931381071cdf30a7b72a7d0392858d3ad5399c1e87	/System/Library/LaunchDaemons/org.openmapple.commcenter.plist	mapple/telephony f562ef5f2
+f	0644	0	0	68d31ff9a142604ace21b8d38e37067722d81d8f2d2905ea6c9427dfb608a3dd	/Applications/SMS.app/AppIcon29x29@3x.png	mapple/telephony f562ef5f2
+f	0644	0	0	6c5c879483c8aabacc7f66e03090472417a501b83167b93a816f50c5d2055f92	/Applications/SMS.app/AppIcon60x60@3x.png	mapple/telephony f562ef5f2
+f	0644	0	0	6fa078d9f20345cfa7fcac7c30ea8d1c0385a78cb9fcab8761484b5a084193ac	/Applications/SMS.app/AppIcon83.5x83.5@2x~ipad.png	mapple/telephony f562ef5f2
+f	0644	0	0	7c013856924a3e945e82ea0e9755622ef486d5f88bd8a3bc5612411e3b62c558	/Applications/SMS.app/AppIcon76x76@2x~ipad.png	mapple/telephony f562ef5f2
+f	0644	0	0	81904a78cdbd762859ae2c40f483972df1065ee5773f73a96666e491b98e1c55	/Applications/Mapple.app/jb-prep.sh	mapple_app spaced-1.0
+f	0644	0	0	847c9d1e45ce8f4d112a47eebc7b0f8039d2051aa769bbf5a3def52845212a97	/System/Library/LaunchDaemons/org.openmapple.imcbd.plist	hardware/mediatek/telephony 847192343
+f	0644	0	0	894ba05e48ccde5be72efa504370b60560f9bb4d28e3d74eb0ecf045664e061d	/Applications/Mapple.app/AppIcon60x60@3x.png	mapple_app spaced-1.0
+f	0644	0	0	8a8a826ba0e987857cee90fe6e3d9980eba8610f9ada8033fce3073df1c4ccf5	/Applications/SMS.app/Info.plist	mapple/telephony f562ef5f2
+f	0644	0	0	904b92137f69b950af917074433a7afcda93bde27cb7acce3d0b6738eb61e17a	/Applications/Mapple.app/AppIcon20x20@2x.png	mapple_app spaced-1.0
+f	0644	0	0	9885d129fe9acc4b4c3ad68652f02a22195e852571bb7af7284e4b5f25869b5e	/System/Library/Extensions/MappleMTLDriver.bundle/vmg.env	mapple/gpu/mali d6e340c5b
+f	0644	0	0	9ebe98b6bff6a2cea97c58425a20fbbc425c52707b2df6d434e6ee3a2f79734a	/Applications/Mapple.app/AppIcon29x29@3x.png	mapple_app spaced-1.0
+f	0644	0	0	aad05ba700a41fe6445dca7fae55da6c1cd178b64c92530cda04995c55b31e65	/Applications/SMS.app/AppIcon20x20@3x.png	mapple/telephony f562ef5f2
+f	0644	0	0	ae299aa32961f7a3423d0227e99b4b05206b7d425f11a80fc0243b0feac554c0	/Applications/Mapple.app/_CodeSignature/CodeResources	mapple_app spaced-1.0
+f	0644	0	0	c47378139326c0d80a5886ecfccbbd79ec5d494fff297ff980041c8e80e420fc	/Applications/SMS.app/AppIcon20x20@2x.png	mapple/telephony f562ef5f2
+f	0644	0	0	c47378139326c0d80a5886ecfccbbd79ec5d494fff297ff980041c8e80e420fc	/Applications/SMS.app/AppIcon20x20@2x~ipad.png	mapple/telephony f562ef5f2
+f	0644	0	0	c47378139326c0d80a5886ecfccbbd79ec5d494fff297ff980041c8e80e420fc	/Applications/SMS.app/AppIcon40x40~ipad.png	mapple/telephony f562ef5f2
+f	0644	0	0	ccf54b9e6cd83c471a763de4805080a99de3b215c884a012344e33b0ca45bd49	/Applications/Mapple.app/AppIcon40x40@2x.png	mapple_app spaced-1.0
+f	0644	0	0	cd5cb85209df707101f2ecce1c3f1357e49733dd8a69be741e56f3a6f8a9ea58	/System/Library/LaunchDaemons/org.openmapple.callprovider.plist	mapple/telephony f562ef5f2
+f	0644	0	0	cf50452238ff19f31745b6ef93b961ac6c6607d458d246eaed495cdcc7202488	/System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver/Info.plist	mapple/userland c7da2a404
+f	0644	0	0	d5972c36e8f25de9c709534fed49013587715e46be089fe0ef1ddd58c63531ab	/Applications/Mapple.app/AppIcon40x40@3x.png	mapple_app spaced-1.0
+f	0644	0	0	d5972c36e8f25de9c709534fed49013587715e46be089fe0ef1ddd58c63531ab	/Applications/Mapple.app/AppIcon60x60@2x.png	mapple_app spaced-1.0
+f	0644	0	0	d75c0571c3dab287bf52bd03a179d96fa9aeae758438ac91a3d4dbb8c3eddf51	/System/Library/LaunchDaemons/org.openmapple.mdinit.plist	hardware/mediatek/telephony 847192343
+f	0644	0	0	ea0bc62ebd06355c7a91e3c71ece203ffce02f4ed9c5ec5c37ea7b3e3f5dc916	/Applications/Mapple.app/org.coolstar.sileo_2.5.1+mapple1_iphoneos-arm64.deb	mapple_app spaced-1.0
+f	0644	0	0	f70f34064e2daf87f04334e01ce1d186006c8b45387c0cd09defb2cd269d9412	/Applications/SMS.app/AppIcon29x29@2x.png	mapple/telephony f562ef5f2
+f	0644	0	0	f70f34064e2daf87f04334e01ce1d186006c8b45387c0cd09defb2cd269d9412	/Applications/SMS.app/AppIcon29x29@2x~ipad.png	mapple/telephony f562ef5f2
+f	0644	0	0	fe5638af5d7eb379be6ead282946ada8f844315d82760b1f5bbac1684d161656	/usr/lib/telephony/libril-mediatek.dylib	hardware/mediatek/telephony 847192343
+f	0755	0	0	15b683a2c32eb8ab40432b772c7d5a08c73f4772a9f9f350c8a2f190866d887d	/private/var/root/mapple-dev/vln	mapple/userland c7da2a404
+f	0755	0	0	2c5d168203414b5f759a7a26937f203fd62ea242f5987bee2ea3957290676e48	/private/var/root/mapple-dev/mstat	mapple/userland c7da2a404
+f	0755	0	0	34765ada11bb8bc0cff438d2113807be4beec24af86a1b7ff56cc501ca58bc23	/usr/lib/mapple/fpdvolume.dylib	mapple_app spaced-1.0
+f	0755	0	0	34ae8620330421f8ecb8e1fd4ee1316313669c2601c488aa8e3db55325854ac9	/usr/libexec/telephonyd	mapple/telephony f562ef5f2
+f	0755	0	0	50b21406ae9348431a3574c4d512700e79923a33e238c2d9c303ee501ffa0970	/Applications/SMS.app/SMS	mapple/telephony f562ef5f2
+f	0755	0	0	6050df656ca6697a2061cd58a53c005db759837f09b5c6cdf5417536326f5be4	/usr/libexec/imcbd	hardware/mediatek/telephony 847192343
+f	0755	0	0	645226fc8c70028d09f952542389a3c12271c17bd446b624f7c09a6751204b5d	/usr/lib/mapple/tweakloader.dylib	mapple_app spaced-1.0
+f	0755	0	0	69fad0a776e4d5b969e734c07d4a4be303fdb761245124faefb536912b43b5d6	/private/var/root/mapple-dev/mapple-usbd	mapple/userland c7da2a404
+f	0755	0	0	78c35ba9b4f17d62a64eec10bf8beb53281cc2225073493358e6de05fd2dba36	/System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver/MappleAudio	mapple/userland c7da2a404
+f	0755	0	0	7e3351eb8a7e7ca8a8d53ed3d34de78ffd4b7f2d4ae13edb9d6a06ddd071c9aa	/usr/libexec/mappled	mapple/userland c7da2a404
+f	0755	0	0	89fbdcc8cce4fd09f4e22f07ed10b7807ceb6aba98360f1d084cf006da35f1dc	/usr/libexec/mdinit	hardware/mediatek/telephony 847192343
+f	0755	0	0	949060211610ef08f07d85523f82ffb0573778f472bb25ab65b46b07371986e9	/usr/lib/mapple/bluetool.dylib	mapple/userland c7da2a404
+f	0755	0	0	a95367f1bbcaaa10069164ffbf69ec7bf44a65a6c868e6d0ca1c5c90233d2add	/private/var/root/mapple-dev/bootrec	mapple/userland c7da2a404
+f	0755	0	0	ab4385d82f7e7fefbf3c89c0dcaac75721fa23f11785921528bc79a6661dc82b	/Applications/Mapple.app/Mapple	mapple_app spaced-1.0
+f	0755	0	0	af2049fc9227155c2c4cd09dc8240104372fd0890264c168881e79a8f9175e2b	/usr/libexec/callprovider	mapple/telephony f562ef5f2
+f	0755	0	0	b690d219a5e81239b18c25296de0a6418f8aa988f087916425a445a794626f55	/usr/libexec/commcenter	mapple/telephony f562ef5f2
+f	0755	0	0	b9e57fed4e06d4a1edfc259e8e1e00de8445435186692dd897ea07ab4eeb22c4	/System/Library/Extensions/MappleMTLDriver.bundle/MappleMTLDriver	mapple/gpu/mali d6e340c5b
+f	0755	0	0	c1071573117eef53c450ddc34826af11d412edae5c2aefe2763e6332035d506e	/private/var/jb/usr/lib/TweakInject/staticgallery.dylib	mapple/userland c7da2a404
+f	0755	0	0	d34daba77f3552ff325af7096b971e4d679864c51e8add841ad51ca9879da3b9	/usr/lib/mapple/capture.dylib	mapple/userland c7da2a404
+f	0755	0	0	d8c6aa90f66df2728c862484c8504faed3b7d06d607704b6f363e8a30217f3c2	/usr/libexec/mapple-nanoregistry	mapple/userland c7da2a404
+f	4755	0	0	58ce8f70eee286861840db68e05bb2281d1532acff240b94e984584c76ac8f13	/Applications/Mapple.app/mapplehelper	mapple_app spaced-1.0
+l	0755	0	0	Kaleidoscope-Asset01-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset01-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset01-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset01-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset02-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset02-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset02-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset02-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset03-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset03-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset03-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset03-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset04-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset04-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset04-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset04-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset05-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset05-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset05-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset05-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset06-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset06-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset06-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset06-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset07-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset07-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset07-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset07-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset08-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset08-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset08-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset08-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset28-Dark-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset28-Dark-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset28-Dark-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset28-Dark-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset28-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset28-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset28-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset28-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset29-Dark-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset29-Dark-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset29-Dark-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset29-Dark-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset29-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset29-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset29-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset29-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset30-Dark-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset30-Dark-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset30-Dark-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset30-Dark-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset30-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset30-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset30-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset30-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset31-Dark-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset31-Dark-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset31-Dark-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset31-Dark-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset31-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset31-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset31-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset31-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset32-Dark-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset32-Dark-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset32-Dark-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset32-Dark-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset32-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset32-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset32-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset32-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset33-Dark-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset33-Dark-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset33-Dark-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset33-Dark-l~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset33-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset33-c~iphone.art	root-tweaks.py idiom_links
+l	0755	0	0	Kaleidoscope-Asset33-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset33-l~iphone.art	root-tweaks.py idiom_links
