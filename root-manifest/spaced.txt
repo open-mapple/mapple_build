@@ -392,7 +392,7 @@ f	0755	0	0	af2049fc9227155c2c4cd09dc8240104372fd0890264c168881e79a8f9175e2b	/usr
 f	0755	0	0	b690d219a5e81239b18c25296de0a6418f8aa988f087916425a445a794626f55	/usr/libexec/commcenter	mapple/telephony f562ef5f2
 f	0755	0	0	b9e57fed4e06d4a1edfc259e8e1e00de8445435186692dd897ea07ab4eeb22c4	/System/Library/Extensions/MappleMTLDriver.bundle/MappleMTLDriver	mapple/gpu/mali d6e340c5b
 f	0755	0	0	c1071573117eef53c450ddc34826af11d412edae5c2aefe2763e6332035d506e	/private/var/jb/usr/lib/TweakInject/staticgallery.dylib	mapple/userland f30c338b2
-f	0755	0	0	d34daba77f3552ff325af7096b971e4d679864c51e8add841ad51ca9879da3b9	/usr/lib/mapple/capture.dylib	mapple/userland f30c338b2
+f	0755	0	0	c39bcd5922ae5579ab9a82d7a05be69e312e1c453b05ab3a0d1d59000e7bd1cd	/usr/lib/mapple/capture.dylib	mapple/userland a2d715c96
 f	0755	0	0	d8c6aa90f66df2728c862484c8504faed3b7d06d607704b6f363e8a30217f3c2	/usr/libexec/mapple-nanoregistry	mapple/userland f30c338b2
 f	4755	0	0	58ce8f70eee286861840db68e05bb2281d1532acff240b94e984584c76ac8f13	/Applications/Mapple.app/mapplehelper	mapple_app spaced-1.0
 l	0755	0	0	Kaleidoscope-Asset01-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset01-c~iphone.art	root-tweaks.py idiom_links
