@@ -180,7 +180,7 @@ class Phone:
                 have[l[2:]] = None
             elif len(w) >= 6 and w[1].isdigit():
                 if w[0] == 'l':
-                    p, t = w[5].split(' -> ', 1)
+                    p, t = l.split(' ', 4)[4].split(' -> ', 1)
                     have[p] = dict(kind='l', mode=w[1], uid=w[2], gid=w[3], hash=t)
                 else:
                     have[w[5].replace(' (read error)', '')] = dict(kind=w[0], mode=w[1], uid=w[2], gid=w[3],
