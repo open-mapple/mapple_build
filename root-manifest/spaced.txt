@@ -20,6 +20,7 @@
 # keep /private/var/root/cam-seninf.txt
 # keep /private/var/root/cam-camsv.txt
 # gone /usr/libexec/mapple-captured
+# gone /private/var/preferences/FeatureFlags/Domain/CoreMedia.plist
 # Data off until the DPMAIF fix: /var/mobile/Library/Mapple/apn is apn.off on the phone (telephonyd brings data up by
 # itself when that file holds an APN). attach_apn, apn_table and apn_table_early stay: the attach reads them. User
 # data, so root-sync never touches it; a flash leaves it as it is.
@@ -378,6 +379,7 @@ f	0755	0	0	2c5d168203414b5f759a7a26937f203fd62ea242f5987bee2ea3957290676e48	/pri
 f	0755	0	0	34765ada11bb8bc0cff438d2113807be4beec24af86a1b7ff56cc501ca58bc23	/usr/lib/mapple/fpdvolume.dylib	mapple_app spaced-1.0
 f	0755	0	0	34ae8620330421f8ecb8e1fd4ee1316313669c2601c488aa8e3db55325854ac9	/usr/libexec/telephonyd	mapple/telephony f562ef5f2
 f	0755	0	0	50b21406ae9348431a3574c4d512700e79923a33e238c2d9c303ee501ffa0970	/Applications/SMS.app/SMS	mapple/telephony f562ef5f2
+f	0755	0	0	5fa98a531ce9bd04ab0e7c9f3c8ed2478f4d2bcee6036487257e28d85a918e0d	/usr/lib/mapple/videoencoder.dylib	mapple/userland 51f14a55e
 f	0755	0	0	6050df656ca6697a2061cd58a53c005db759837f09b5c6cdf5417536326f5be4	/usr/libexec/imcbd	hardware/mediatek/telephony 847192343
 f	0755	0	0	645226fc8c70028d09f952542389a3c12271c17bd446b624f7c09a6751204b5d	/usr/lib/mapple/tweakloader.dylib	mapple_app spaced-1.0
 f	0755	0	0	69fad0a776e4d5b969e734c07d4a4be303fdb761245124faefb536912b43b5d6	/private/var/root/mapple-dev/mapple-usbd	mapple/userland f30c338b2

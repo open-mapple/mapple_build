@@ -53,8 +53,8 @@ screen (image versions v8-v14 in NOTES.md):
   light UI        with DEVICE and `light_ui 1` in its device.conf: Reduce Motion,
                   Reduce Transparency and Prefer Cross-Fade Transitions on for
                   the mobile user
-  camera          CoreMedia's SeparateCodecProcess_Encode off (video encodes in
-                  the calling process); Camera's Formats Most Compatible (JPEG)
+  camera          CoreMedia's SeparateCodecProcess_Encode as shipped (videocodecd
+                  encodes); Camera's Formats Most Compatible (JPEG)
   cellular text   SettingsCellularUI's tables as <lang>.lproj/<Table>.strings (new
                   folders where missing) from their loctables' ~iphone, else
                   ~ipad, entries (the plain ones are the keys themselves); the
@@ -523,17 +523,19 @@ def wallpapers(root):
 
 
 def camera_encoding(root):
-    # No HEVC encoder here (AVE is the iPhone's): VideoToolbox's encodes stay in the calling process (CoreMedia's
-    # SeparateCodecProcess_Encode off, else videocodecd runs them), where cameracaptured's capture.dylib registers its
-    # H.264 encoder; and Camera's Formats are Most Compatible, JPEG photos (CameraUI takes
-    # CAMUserPreferenceCaptureEncodingBehavior 1 as no HEVC).
-    d = os.path.join(root, 'private/var/preferences/FeatureFlags/Domain')
-    os.makedirs(d, exist_ok=True)
-    path = os.path.join(d, 'CoreMedia.plist')
-    data = load(path) if os.path.exists(path) else {}
-    data['SeparateCodecProcess_Encode'] = {'Enabled': False}
-    save(path, data, 0, 0, 0o644)
-    print('feature flag CoreMedia/SeparateCodecProcess_Encode off')
+    # No HEVC encoder here (AVE is the iPhone's). CoreMedia's SeparateCodecProcess_Encode stays on, as shipped:
+    # videocodecd runs other processes' encodes, with our H.264 encoder from videoencoder.dylib (mp_vcd=1). Older
+    # roots turned it off in the feature-flag override; that entry is removed. Camera's Formats are Most Compatible,
+    # JPEG photos (CameraUI takes CAMUserPreferenceCaptureEncodingBehavior 1 as no HEVC).
+    path = os.path.join(root, 'private/var/preferences/FeatureFlags/Domain/CoreMedia.plist')
+    if os.path.exists(path):
+        data = load(path)
+        if data.pop('SeparateCodecProcess_Encode', None) is not None:
+            if data:
+                save(path, data, 0, 0, 0o644)
+            else:
+                os.remove(path)
+            print('feature flag CoreMedia/SeparateCodecProcess_Encode as shipped')
     merge_pref(root, 'com.apple.camera', {'CAMUserPreferenceCaptureEncodingBehavior': 1})
 
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """root-tweaks.py's camera_encoding() on a scratch root, as an ordinary user (ownership not checked):
-the CoreMedia feature-flag override and Camera's Formats, written once and kept when run again. Then where
+an older root's CoreMedia override of SeparateCodecProcess_Encode removed (other flags kept, an emptied file
+removed, none written on a stock root), Camera's Formats written once and kept when run again. Then where
 launchd() puts the capture services: with mapple-captured to it; with only capture.dylib (mka CAPD=1) left with
 cameracaptured; mediaserverd never keeps them.
   python3 tools/root-tweaks-test.py"""
@@ -12,17 +13,30 @@ rt = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rt)
 rt.os.chown = lambda *a: None
 
-with tempfile.TemporaryDirectory() as root:
-    prefs = os.path.join(root, 'private/var/mobile/Library/Preferences')
-    os.makedirs(prefs)
-    with open(os.path.join(prefs, 'com.apple.camera.plist'), 'wb') as f:
-        plistlib.dump({'CAMUserPreferenceCaptureEncodingBehavior': 0, 'Other': 7}, f)
-    for _ in range(2):
-        rt.camera_encoding(root)
-    flags = plistlib.load(open(os.path.join(root, 'private/var/preferences/FeatureFlags/Domain/CoreMedia.plist'), 'rb'))
-    camera = plistlib.load(open(os.path.join(prefs, 'com.apple.camera.plist'), 'rb'))
-    assert flags == {'SeparateCodecProcess_Encode': {'Enabled': False}}, flags
-    assert camera == {'CAMUserPreferenceCaptureEncodingBehavior': 1, 'Other': 7}, camera
+FLAGS = 'private/var/preferences/FeatureFlags/Domain/CoreMedia.plist'
+
+
+def encoding(flags):
+    with tempfile.TemporaryDirectory() as root:
+        prefs = os.path.join(root, 'private/var/mobile/Library/Preferences')
+        os.makedirs(prefs)
+        with open(os.path.join(prefs, 'com.apple.camera.plist'), 'wb') as f:
+            plistlib.dump({'CAMUserPreferenceCaptureEncodingBehavior': 0, 'Other': 7}, f)
+        if flags is not None:
+            os.makedirs(os.path.dirname(os.path.join(root, FLAGS)))
+            with open(os.path.join(root, FLAGS), 'wb') as f:
+                plistlib.dump(flags, f)
+        for _ in range(2):
+            rt.camera_encoding(root)
+        camera = plistlib.load(open(os.path.join(prefs, 'com.apple.camera.plist'), 'rb'))
+        assert camera == {'CAMUserPreferenceCaptureEncodingBehavior': 1, 'Other': 7}, camera
+        return plistlib.load(open(os.path.join(root, FLAGS), 'rb')) if os.path.exists(os.path.join(root, FLAGS)) else None
+
+
+OURS = {'SeparateCodecProcess_Encode': {'Enabled': False}}
+assert encoding(None) is None
+assert encoding(OURS) is None
+assert encoding(dict(OURS, Other={'Enabled': True})) == {'Other': {'Enabled': True}}
 
 
 def capture_jobs(files):

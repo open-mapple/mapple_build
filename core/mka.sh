@@ -283,6 +283,7 @@ step_userland() {
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/camera/build.sh" "$OBJ/camera" "$OBJ/openh264/lib" >/dev/null
 	mkdir -p "$R/usr/lib/mapple"
 	install -m 755 "$OBJ/camera/capture.dylib" "$R/usr/lib/mapple/"	# the camera in cameracaptured, with mp_capd=1
+	install -m 755 "$OBJ/camera/videoencoder.dylib" "$R/usr/lib/mapple/"	# the H.264 encoder in videocodecd, with mp_vcd=1
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/bluetool/build.sh" "$R/usr/lib/mapple" >/dev/null	# BlueTool's, mp_bluetool=1
 	# PosterBoard's gallery cells as still images, through the tweak loader (mp_inject=1)
 	rm -rf "$R/private/var/jb/usr/lib/TweakInject"
