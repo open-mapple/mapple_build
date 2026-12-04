@@ -193,6 +193,7 @@ class Phone:
 def launchd_edits(phone, staged, pulled):
     """pulled: {phone path: local copy}; edits them in place as install pushes them."""
     rt = module('root_tweaks', os.path.join(HERE, 'root-tweaks.py'))
+    rt.merge_pref = lambda *a: None     # mobile's preferences are user data: never synced
     conf = rt.device_conf('spaced')
     with tempfile.TemporaryDirectory() as root:
         shutil.copytree(staged, root, symlinks=True, dirs_exist_ok=True)
