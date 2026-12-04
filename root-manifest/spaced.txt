@@ -16,6 +16,7 @@
 # keep /private/var/root/Library
 # keep /private/var/root/mapple-dev/recCam51.txt
 # keep /private/var/root/mapple-dev/recd1.txt
+# keep /private/var/root/mapple-dev/autorun
 # keep /private/var/root/cam-seninf.txt
 # keep /private/var/root/cam-camsv.txt
 # gone /usr/libexec/mapple-captured
