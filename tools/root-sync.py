@@ -22,7 +22,8 @@ Comment lines:
   # ours DIR   every entry of DIR is ours
   # keep PATH  never a leftover
   # gone PATH  a file of ours no longer shipped: a leftover when it is there
-Nothing under /private/var/mobile, and nothing of the modem's or nvram, is ever read, written or removed.
+Nothing under /private/var/mobile, and nothing of the modem's or nvram, is ever read, written or removed; verify only
+lists the poster store's file sizes, for header-only snapshots (SpringBoard's SIGBUS at the first Camera open).
 """
 import hashlib, importlib.util, os, plistlib, shutil, subprocess, sys, tempfile
 
@@ -33,6 +34,8 @@ LIST = '/private/var/tmp/root-sync.lst'
 GESTALT = ('/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mobilegestaltcache/Library/Caches/'
            'com.apple.MobileGestalt.plist')
 FORBIDDEN = ('/private/var/mobile', '/var/mobile')
+POSTERS = '/private/var/mobile/Library/Application Support/PRBPosterExtensionDataStore'
+HEADER_ONLY = 16392     # an .atx header with no ASTC blocks, written before the driver's texture layout fix
 
 
 def module(name, path):
@@ -214,6 +217,22 @@ def launchd_edits(phone, staged, pulled):
             shutil.copy(root + p, local)
 
 
+def header_only(phone):
+    found, todo = [], [POSTERS]
+    while todo:
+        d = todo.pop()
+        out, _ = phone.run(MSTAT, 'ls', d)
+        for l in out.splitlines():
+            w = l.split(None, 2)
+            if len(w) < 3 or not w[0].isdigit():
+                continue
+            if w[2].endswith('/'):
+                todo.append(d + '/' + w[2][:-1])
+            elif w[2].endswith('.atx') and int(w[0]) == HEADER_ONLY:
+                found.append(d + '/' + w[2])
+    return found
+
+
 def verify(manifest_path, record=False, phone=None):
     entries, scan, ours, keep = read(manifest_path)
     phone = phone or Phone()
@@ -255,6 +274,9 @@ def verify(manifest_path, record=False, phone=None):
         if backup or (d in ours and not name.startswith('.')):
             print('LEFTOVER %s%s' % (p, '/' if listed[p] == 'd' else ''))
             bad += 1
+    for p in header_only(phone):
+        print('HEADER-ONLY %s' % p)
+        bad += 1
     for p in GONE:
         if have.get(p) is not None:
             print('LEFTOVER %s' % p)
