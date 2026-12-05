@@ -8,6 +8,10 @@
                                                 --gestalt removes MobileGestalt's cache, rebuilt at the next boot (after
                                                 an ADT change: the baseband or camera nodes)
 
+The key store's record (KEYSTORE) is never copied or replaced: install writes a clear one (no passcode, generation
+0) only when there is none, and verify reports it present and valid. The kernel keeps a device without a valid
+record locked.
+
 MANIFEST lines are tab-separated: KIND MODE UID GID HASH PATH SOURCE
   f  a file of ours from the staged root (SHA-256)
   a  Apple's file we add or keep beside the IPSW's (SHA-256); copied when the staged root has it
@@ -27,7 +31,7 @@ Comment lines:
 Nothing under /private/var/mobile, and nothing of the modem's or nvram, is ever read, written or removed; verify only
 lists the poster store's file sizes, for header-only snapshots (SpringBoard's SIGBUS at the first Camera open).
 """
-import hashlib, importlib.util, os, plistlib, shutil, subprocess, sys, tempfile
+import hashlib, hmac, importlib.util, os, plistlib, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.abspath(os.path.join(HERE, '../../..'))
@@ -38,6 +42,33 @@ GESTALT = ('/private/var/containers/Shared/SystemGroup/systemgroup.com.apple.mob
 FORBIDDEN = ('/private/var/mobile', '/var/mobile')
 POSTERS = '/private/var/mobile/Library/Application Support/PRBPosterExtensionDataStore'
 HEADER_ONLY = 16392     # an .atx header with no ASTC blocks, written before the driver's texture layout fix
+KEYSTORE = '/private/var/keybags/mapple.kb'
+# struct mapple_aks_rec (xnu_kernel_mapple MappleKeyStorePasscode.h): magic seq has iter salt hash failed gen until,
+# then HMAC-SHA256 (empty key) of all that; two slots, a write goes to slot seq & 1
+REC = struct.Struct('<IIII16s32sIIQ')
+REC_MAGIC, REC_LEN = 0x314b504d, REC.size + 32
+
+
+def keystore_clear():
+    """The file as the kernel's first save leaves it: slot 1 holds seq 1, no passcode, generation 0."""
+    body = REC.pack(REC_MAGIC, 1, 0, 0, bytes(16), bytes(32), 0, 0, 0)
+    return bytes(REC_LEN) + body + hmac.new(b'', body, hashlib.sha256).digest()
+
+
+def keystore_state(data):
+    """(passcode set, generation) of the newer valid slot, or None when neither is valid."""
+    if len(data) != 2 * REC_LEN:
+        return None
+    ok = []
+    for i in range(2):
+        body, mac = data[i * REC_LEN:i * REC_LEN + REC.size], data[i * REC_LEN + REC.size:(i + 1) * REC_LEN]
+        r = REC.unpack(body)
+        if r[0] == REC_MAGIC and hmac.compare_digest(hmac.new(b'', body, hashlib.sha256).digest(), mac):
+            ok.append(r)
+    if len(ok) == 2:
+        ok = [ok[1] if ((ok[1][1] - ok[0][1]) & 0xffffffff) - (1 << 32 if (ok[1][1] - ok[0][1]) & 0x80000000 else 0)
+              > 0 else ok[0]]
+    return (bool(ok[0][2]), ok[0][7]) if ok else None
 
 
 def module(name, path):
@@ -297,6 +328,7 @@ def verify(manifest_path, record=False, phone=None):
         if have.get(p) is not None:
             print('LEFTOVER %s' % p)
             bad += 1
+    bad += keystore(phone, write=False)
     if record:
         with open(manifest_path) as f:
             text = [l.rstrip('\n') for l in f]
@@ -308,6 +340,36 @@ def verify(manifest_path, record=False, phone=None):
         print('recorded the edited files\' hashes in %s' % manifest_path)
     print('verify: %s' % ('clean' if not bad else '%d differences' % bad))
     return bad
+
+
+def keystore(phone, write):
+    """Check the key store's record; with write, put a clear one where there is none. Returns 1 when not valid."""
+    have, _ = phone.sums([KEYSTORE], [])
+    if have.get(KEYSTORE) is None and write:
+        phone.run(MSTAT, 'mkdir', os.path.dirname(KEYSTORE))     # fails harmlessly when it is there
+        with tempfile.NamedTemporaryFile(delete=False) as f:
+            f.write(keystore_clear())
+        try:
+            phone.push(f.name, KEYSTORE + '.new', 0o600)
+        finally:
+            os.unlink(f.name)
+        phone.run(MSTAT, 'mv', KEYSTORE + '.new', KEYSTORE)
+        print('key store: clear record written (no passcode, generation 0)')
+        have, _ = phone.sums([KEYSTORE], [])
+    h = have.get(KEYSTORE)
+    if h is None:
+        print('MISSING %s (the key store\'s record: the device would stay locked)' % KEYSTORE)
+        return 1
+    with tempfile.TemporaryDirectory() as tmp:
+        local = os.path.join(tmp, 'kb')
+        phone.pull(KEYSTORE, local)
+        state = keystore_state(open(local, 'rb').read())
+    if state is None or (h['mode'], h['uid'], h['gid']) != ('0600', '0', '0'):
+        print('INVALID %s (%s)' % (KEYSTORE, 'no valid record' if state is None else
+                                   'mode %s uid %s gid %s' % (h['mode'], h['uid'], h['gid'])))
+        return 1
+    print('key store: valid, passcode %s, generation %d' % ('set' if state[0] else 'not set', state[1]))
+    return 0
 
 
 STAGED = []
@@ -361,6 +423,7 @@ def install(manifest_path, staged, gestalt=False):
             for e in edited:
                 phone.push(pulled[e['path']], e['path'] + '.new', 0o644)
                 phone.run(MSTAT, 'mv', e['path'] + '.new', e['path'])
+    keystore(phone, write=True)
     if gestalt:
         phone.run(MSTAT, 'rm', GESTALT)
     phone.run(MSTAT, 'sync')
