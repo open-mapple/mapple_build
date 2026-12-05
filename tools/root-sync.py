@@ -13,6 +13,8 @@ MANIFEST lines are tab-separated: KIND MODE UID GID HASH PATH SOURCE
   a  Apple's file we add or keep beside the IPSW's (SHA-256); copied when the staged root has it
   k  a file of ours kept as it is on the phone until it builds from commits (SHA-256); checked, never copied
   l  a symlink (HASH is its target)
+  p  an Apple file with a byte patch (HASH is the patched file's; SOURCE the table, tools/clockpatch): checked,
+     never copied; tools/clockpatch/apply.sh writes it from Android
   e  an Apple file our edits change (launchd.plist, the jetsam tables): install pulls it, drops every
      org.openmapple job, applies root-tweaks.py's launchd edits and mappled's job, and pushes it back; HASH is
      the result on the phone, which verify --record writes in
@@ -131,7 +133,7 @@ def source(path):
 
 def manifest(path, staged):
     old = open(path).read().splitlines() if os.path.exists(path) else []
-    kept = [l for l in old if l.startswith('#') or l.split('\t')[0] in ('k', 'l', 'e')]
+    kept = [l for l in old if l.startswith('#') or l.split('\t')[0] in ('k', 'l', 'e', 'p')]
     ours = []
     for d, dirs, files in os.walk(staged):
         dirs.sort()
@@ -233,6 +235,15 @@ def header_only(phone):
     return found
 
 
+def unpatched(e):
+    """The original hash of a p line's file, from its table's h lines."""
+    name = os.path.basename(e['path'])
+    for l in open(os.path.join(HERE, '..', e['source'])):
+        w = l.split()
+        if w[0] == 'h' and w[1] == name:
+            return w[2]
+
+
 def verify(manifest_path, record=False, phone=None):
     entries, scan, ours, keep = read(manifest_path)
     phone = phone or Phone()
@@ -260,10 +271,15 @@ def verify(manifest_path, record=False, phone=None):
             e['hash'], e['mode'], e['uid'], e['gid'] = h['hash'], h['mode'], h['uid'], h['gid']
         want = 'l' if e['kind'] == 'l' else 'f'
         diff = [k for k in ('mode', 'uid', 'gid', 'hash') if h[k] != e[k]] if h['kind'] == want else ['type']
-        if diff:
+        if diff and e['kind'] == 'p' and h['hash'] == unpatched(e):
+            print('UNPATCHED %s (%s)' % (e['path'], e['source']))
+            bad += 1
+        elif diff:
             print('DIFFERS %s: %s (%s)' % (e['path'], ', '.join('%s %s, not %s' % (k, h.get(k), e.get(k))
                                                                   for k in diff), e['source']))
             bad += 1
+        elif e['kind'] == 'p':
+            print('patched %s (%s)' % (e['path'], e['source']))
     paths = {e['path'] for e in entries}
     parents = {os.path.dirname(p) for p in paths}
     for p in sorted(listed):
