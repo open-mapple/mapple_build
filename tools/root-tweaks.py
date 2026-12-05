@@ -55,6 +55,10 @@ screen (image versions v8-v14 in NOTES.md):
                   the mobile user
   camera          CoreMedia's SeparateCodecProcess_Encode as shipped (videocodecd
                   encodes); Camera's Formats Most Compatible (JPEG)
+  passcode        LocalAuthentication's DimpleKey and DimpleKey_PassChange off
+                  (no Secure Enclave: no Stolen Device Protection; the passcode
+                  change goes without its ratchet and Settings shows no
+                  security-delay screens); overrides naming them removed
   cellular text   SettingsCellularUI's tables as <lang>.lproj/<Table>.strings (new
                   folders where missing) from their loctables' ~iphone, else
                   ~ipad, entries (the plain ones are the keys themselves); the
@@ -539,6 +543,33 @@ def camera_encoding(root):
     merge_pref(root, 'com.apple.camera', {'CAMUserPreferenceCaptureEncodingBehavior': 1})
 
 
+def passcode_flags(root):
+    # Stolen Device Protection's ratchet needs the Secure Enclave (ACM answers -5 here): DimpleKey_PassChange makes
+    # the passcode change wait on it, DimpleKey shows the protection and its security delay in Settings > Passcode.
+    flags = ('DimpleKey', 'DimpleKey_PassChange')
+    path = os.path.join(root, 'System/Library/FeatureFlags/Domain/LocalAuthentication.plist')
+    if not os.path.exists(path):
+        print('skip: LocalAuthentication feature flags missing')
+        return
+    data = load(path)
+    if any(data.get(f) != {'Enabled': False} for f in flags):
+        for f in flags:
+            data[f] = {'Enabled': False}
+        st = os.stat(path)
+        save(path, data, st.st_uid, st.st_gid, st.st_mode & 0o7777, plistlib.FMT_XML)
+    for o in glob.glob(os.path.join(root, 'private/var/preferences/FeatureFlags/**/LocalAuthentication.plist'),
+                       recursive=True):
+        od = load(o)
+        if [f for f in flags if od.pop(f, None) is not None]:
+            if od:
+                st = os.stat(o)
+                save(o, od, st.st_uid, st.st_gid, st.st_mode & 0o7777)
+            else:
+                os.remove(o)
+            print('feature flags: override removed from', o[len(root):])
+    print('feature flags: LocalAuthentication DimpleKey, DimpleKey_PassChange off')
+
+
 def main():
     if len(sys.argv) not in (2, 3) or not os.path.isdir(os.path.join(sys.argv[1], 'System/Library/xpc')):
         sys.exit(__doc__)
@@ -563,6 +594,7 @@ def main():
     wallpapers(root)
     idiom_links(root)
     camera_encoding(root)
+    passcode_flags(root)
     merge_pref(root, 'com.apple.springboard', {
         'BKNoWatchdogs': True,
         'FBLaunchWatchdogExceptions': {'com.apple.purplebuddy': 100.0},
