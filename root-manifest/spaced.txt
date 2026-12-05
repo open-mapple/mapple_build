@@ -389,7 +389,7 @@ f	0755	0	0	949060211610ef08f07d85523f82ffb0573778f472bb25ab65b46b07371986e9	/usr
 f	0755	0	0	a95367f1bbcaaa10069164ffbf69ec7bf44a65a6c868e6d0ca1c5c90233d2add	/private/var/root/mapple-dev/bootrec	mapple/userland f30c338b2
 f	0755	0	0	ab4385d82f7e7fefbf3c89c0dcaac75721fa23f11785921528bc79a6661dc82b	/Applications/Mapple.app/Mapple	mapple_app spaced-1.0
 f	0755	0	0	af2049fc9227155c2c4cd09dc8240104372fd0890264c168881e79a8f9175e2b	/usr/libexec/callprovider	mapple/telephony f562ef5f2
-f	0755	0	0	b690d219a5e81239b18c25296de0a6418f8aa988f087916425a445a794626f55	/usr/libexec/commcenter	mapple/telephony f562ef5f2
+f	0755	0	0	e0d425941486518234ff69fd0a5bcbff27731072bbffcc9b9c79840245dd6556	/usr/libexec/commcenter	mapple/telephony 8ea2a5948
 f	0755	0	0	55fa2532a86244fa63f73ebba7b83903d39b770ddec458fecb3b4ce5314e209b	/System/Library/Extensions/MappleMTLDriver.bundle/MappleMTLDriver	mapple/gpu/mali cd2423b2d
 f	0755	0	0	c1071573117eef53c450ddc34826af11d412edae5c2aefe2763e6332035d506e	/private/var/jb/usr/lib/TweakInject/staticgallery.dylib	mapple/userland f30c338b2
 f	0755	0	0	c39bcd5922ae5579ab9a82d7a05be69e312e1c453b05ab3a0d1d59000e7bd1cd	/usr/lib/mapple/capture.dylib	mapple/userland a2d715c96
