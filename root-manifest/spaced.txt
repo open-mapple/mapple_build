@@ -327,7 +327,7 @@ a	0755	0	0	cbf2810bab703f5a19022c3f23a8f36165bafd2a50059c7a413770588a2d4082	/App
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.D321.plist	root-tweaks.py launchd edits
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J171.plist	root-tweaks.py launchd edits
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J172.plist	root-tweaks.py launchd edits
-e	0644	0	0	24ceeda55b8aebda929ab3840babbaf25f9f42449bf43451f17f91f3e64327dc	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
+e	0644	0	0	57a7f008f4c643589e0d26b77f9fa60625b4be8a86643822049ec31ef4231a86	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
 f	0644	0	0	0a6b647e3fe561e05bbaf8f9bdeacdf4b01b5efbb99a2307539b75bcc8bfa9e8	/Applications/SMS.app/AppIcon40x40@3x.png	mapple/telephony f562ef5f2
 f	0644	0	0	0a6b647e3fe561e05bbaf8f9bdeacdf4b01b5efbb99a2307539b75bcc8bfa9e8	/Applications/SMS.app/AppIcon60x60@2x.png	mapple/telephony f562ef5f2
 f	0644	0	0	0acf0da01998e2efb90e28bb1762f2616772bb7e51e1a2cb8739d20e8a53a2c2	/Applications/Mapple.app/jailbreak.plist	mapple_app spaced-1.0
@@ -346,7 +346,7 @@ f	0644	0	0	405cb433657556850a1590bf472d3edadbb93dac03c5561e3804720e6394fc4a	/App
 f	0644	0	0	41df0d8cc27d5cd29428f5d5cd061ad94bd3d7be3aab8016da9085e2ae72794c	/Applications/SMS.app/AppIcon20x20~ipad.png	mapple/telephony f562ef5f2
 f	0644	0	0	4a1e44f1ac7ca3c3e06723fa1ab81fc111ae059a3a44d050029d99aa7f913049	/Applications/SMS.app/_CodeSignature/CodeResources	mapple/telephony f562ef5f2
 f	0644	0	0	5225fb5267f264a498b6f43a57b90e4937ec009da9eb1effcf5aa57e2c110820	/System/Library/LaunchDaemons/org.openmapple.telephonyd.plist	mapple/telephony f562ef5f2
-f	0644	0	0	625842ba01dee87f3ff193931381071cdf30a7b72a7d0392858d3ad5399c1e87	/System/Library/LaunchDaemons/org.openmapple.commcenter.plist	mapple/telephony f562ef5f2
+f	0644	0	0	6d305e4d12f8ad38bad2686b0c8047a9d262cea1272aa0f874fdc6c56815ceab	/System/Library/LaunchDaemons/org.openmapple.commcenter.plist	mapple/telephony f562ef5f2
 f	0644	0	0	68d31ff9a142604ace21b8d38e37067722d81d8f2d2905ea6c9427dfb608a3dd	/Applications/SMS.app/AppIcon29x29@3x.png	mapple/telephony f562ef5f2
 f	0644	0	0	6c5c879483c8aabacc7f66e03090472417a501b83167b93a816f50c5d2055f92	/Applications/SMS.app/AppIcon60x60@3x.png	mapple/telephony f562ef5f2
 f	0644	0	0	6fa078d9f20345cfa7fcac7c30ea8d1c0385a78cb9fcab8761484b5a084193ac	/Applications/SMS.app/AppIcon83.5x83.5@2x~ipad.png	mapple/telephony f562ef5f2
