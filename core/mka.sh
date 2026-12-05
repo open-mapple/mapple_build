@@ -336,6 +336,10 @@ step_cellular() {
 import plistlib, sys
 job = plistlib.load(open(sys.argv[1], 'rb'))
 job.setdefault('EnvironmentVariables', {}).update(w.split('=', 1) for w in sys.argv[2:])
+# CommCenter's C-level service (SMS among others) is claimed only with the listener COMMCENTER_LEGACY starts:
+# claimed without it, callers wait forever; listened on without it, launchd never hands the port over
+if job['EnvironmentVariables'].get('COMMCENTER_LEGACY') == '1':
+    job.setdefault('MachServices', {})['com.apple.commcenter.xpc'] = True
 plistlib.dump(job, open(sys.argv[1], 'wb'))
 PY
 	done
