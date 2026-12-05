@@ -376,10 +376,9 @@ f	0644	0	0	fe5638af5d7eb379be6ead282946ada8f844315d82760b1f5bbac1684d161656	/usr
 f	0755	0	0	0984516def3df286368b9bca95ff677297da52ed39efcad6f00787957c50222a	/System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver/MappleAudio	mapple/userland f30c338b2
 f	0755	0	0	15b683a2c32eb8ab40432b772c7d5a08c73f4772a9f9f350c8a2f190866d887d	/private/var/root/mapple-dev/vln	mapple/userland f30c338b2
 f	0755	0	0	2c5d168203414b5f759a7a26937f203fd62ea242f5987bee2ea3957290676e48	/private/var/root/mapple-dev/mstat	mapple/userland f30c338b2
-f	0755	0	0	34765ada11bb8bc0cff438d2113807be4beec24af86a1b7ff56cc501ca58bc23	/usr/lib/mapple/fpdvolume.dylib	mapple_app spaced-1.0
 f	0755	0	0	34ae8620330421f8ecb8e1fd4ee1316313669c2601c488aa8e3db55325854ac9	/usr/libexec/telephonyd	mapple/telephony f562ef5f2
 f	0755	0	0	50b21406ae9348431a3574c4d512700e79923a33e238c2d9c303ee501ffa0970	/Applications/SMS.app/SMS	mapple/telephony f562ef5f2
-f	0755	0	0	5fa98a531ce9bd04ab0e7c9f3c8ed2478f4d2bcee6036487257e28d85a918e0d	/usr/lib/mapple/videoencoder.dylib	mapple/userland 51f14a55e
+f	0755	0	0	57078aa6ea1df620e5b3ff1af41a391f662c9ee9aa525d9cbbb62d0ee8ce7bd1	/usr/lib/mapple/videoencoder.dylib	mapple/userland 5bd8722fd
 f	0755	0	0	6050df656ca6697a2061cd58a53c005db759837f09b5c6cdf5417536326f5be4	/usr/libexec/imcbd	hardware/mediatek/telephony 847192343
 f	0755	0	0	645226fc8c70028d09f952542389a3c12271c17bd446b624f7c09a6751204b5d	/usr/lib/mapple/tweakloader.dylib	mapple_app spaced-1.0
 f	0755	0	0	69fad0a776e4d5b969e734c07d4a4be303fdb761245124faefb536912b43b5d6	/private/var/root/mapple-dev/mapple-usbd	mapple/userland f30c338b2
@@ -395,6 +394,7 @@ f	0755	0	0	c1071573117eef53c450ddc34826af11d412edae5c2aefe2763e6332035d506e	/pri
 f	0755	0	0	c39bcd5922ae5579ab9a82d7a05be69e312e1c453b05ab3a0d1d59000e7bd1cd	/usr/lib/mapple/capture.dylib	mapple/userland a2d715c96
 f	0755	0	0	d8c6aa90f66df2728c862484c8504faed3b7d06d607704b6f363e8a30217f3c2	/usr/libexec/mapple-nanoregistry	mapple/userland f30c338b2
 f	4755	0	0	58ce8f70eee286861840db68e05bb2281d1532acff240b94e984584c76ac8f13	/Applications/Mapple.app/mapplehelper	mapple_app spaced-1.0
+k	0755	0	0	2cdccde86ddd9a0cbbed284add12d191725cfdfc45926a9ed098386f432be066	/usr/lib/mapple/fpdvolume.dylib	mapple/manager 90036db61
 l	0755	0	0	Kaleidoscope-Asset01-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset01-c~iphone.art	root-tweaks.py idiom_links
 l	0755	0	0	Kaleidoscope-Asset01-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset01-l~iphone.art	root-tweaks.py idiom_links
 l	0755	0	0	Kaleidoscope-Asset02-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset02-c~iphone.art	root-tweaks.py idiom_links
@@ -435,3 +435,12 @@ l	0755	0	0	Kaleidoscope-Asset33-Dark-c~ipad.art	/System/Library/PrivateFramework
 l	0755	0	0	Kaleidoscope-Asset33-Dark-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset33-Dark-l~iphone.art	root-tweaks.py idiom_links
 l	0755	0	0	Kaleidoscope-Asset33-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset33-c~iphone.art	root-tweaks.py idiom_links
 l	0755	0	0	Kaleidoscope-Asset33-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset33-l~iphone.art	root-tweaks.py idiom_links
+p	0755	0	80	b9f1c539fd0c0216af884394f8a25298133ea50baa32d93dbd9c6be9ccf0064d	/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64.05	tools/clockpatch/clock13m.tsv
+p	0755	0	80	1de860ec00bc22f32a78169aa41768b656c9b572c98235823c686fef34ae0cc8	/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64.09	tools/clockpatch/clock13m.tsv
+p	0755	0	80	da36ae232ef3069f6865fed4041c9bbcf98120889c26f6af925176f9246afe61	/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64.11	tools/clockpatch/clock13m.tsv
+p	0755	0	80	f140e5f1d085a8219eff8cc9459adb8c557e00be18acf5079a4a293a00efacfc	/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64.13	tools/clockpatch/clock13m.tsv
+p	0755	0	80	d6b3ee14016a58e4d7929d8af4d6c0835987b064a96ce8d3446bd1dacf0bab50	/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64.17	tools/clockpatch/clock13m.tsv
+p	0755	0	80	16c67a1b908b8cb5f1a24773502b5e03112bf20443a2e954c398f825789c6a74	/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64.23	tools/clockpatch/clock13m.tsv
+p	0755	0	80	d1526b2e231482f1984fed515dcff91a6587d9863c68f0cc1fe46b6b7fe636a3	/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64.38	tools/clockpatch/clock13m.tsv
+p	0755	0	80	fdb6466a3328b22977df8f25b2a0e87bd9d2599c33dfc592bafb5149362ad44b	/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64.44	tools/clockpatch/clock13m.tsv
+p	0755	0	80	47be11a31ccd5582db899ac8532487c68e06f998c082a96819bab51f9d686b31	/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64.48	tools/clockpatch/clock13m.tsv
