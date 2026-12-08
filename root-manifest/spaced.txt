@@ -324,6 +324,7 @@ a	0755	0	0	00c34de3bb57042293b4b0d76523ddbb0a1190428bb09c8aa36b30c85a966633	/App
 a	0755	0	0	b8dcfdf433ca288e3b7743cf2ab6eaf9aefb82eefec7f88e54a2d09a45bce4eb	/Applications/MobilePhone.app/MobilePhone	Apple, iPhone XS IPSW
 a	0755	0	0	c35297bda9eb209edd1d2b04f5db3a7fbdcd995fb29e4e63f51c402ba0394039	/Applications/Camera.app/Camera	Apple, iPad IPSW
 a	0755	0	0	cbf2810bab703f5a19022c3f23a8f36165bafd2a50059c7a413770588a2d4082	/Applications/Camera.app/Extensions/LockScreenCamera.appex/LockScreenCamera	Apple, iPad IPSW
+e	0644	0	0	0000000000000000000000000000000000000000000000000000000000000000	/System/Library/FeatureFlags/Domain/LocalAuthentication.plist	root-tweaks.py passcode flags
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.D321.plist	root-tweaks.py launchd edits
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J171.plist	root-tweaks.py launchd edits
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J172.plist	root-tweaks.py launchd edits

@@ -19,9 +19,9 @@ MANIFEST lines are tab-separated: KIND MODE UID GID HASH PATH SOURCE
   l  a symlink (HASH is its target)
   p  an Apple file with a byte patch (HASH is the patched file's; SOURCE the table, tools/clockpatch): checked,
      never copied; tools/clockpatch/apply.sh writes it from Android
-  e  an Apple file our edits change (launchd.plist, the jetsam tables): install pulls it, drops every
-     org.openmapple job, applies root-tweaks.py's launchd edits and mappled's job, and pushes it back; HASH is
-     the result on the phone, which verify --record writes in
+  e  an Apple file our edits change (launchd.plist, the jetsam tables, LocalAuthentication's feature flags):
+     install pulls it, drops every org.openmapple job, applies root-tweaks.py's launchd and passcode flag edits
+     and mappled's job, and pushes it back; HASH is the result on the phone, which verify --record writes in
 Comment lines:
   # scan DIR   DIR's entries that are not in the manifest are leftovers when they are backups of a manifest
                file (its name and a suffix) or DIR is ours
@@ -244,6 +244,7 @@ def launchd_edits(phone, staged, pulled):
             del jobs[k]
         rt.save(lp, plist, os.getuid(), os.getgid(), 0o644)
         rt.launchd(root, conf.get('bluetooth') == '1')
+        rt.passcode_flags(root)
         subprocess.run([sys.executable, os.path.join(TOP, 'mapple/userland/tools/launchd-add.py'), lp, lp,
                         '/usr/libexec/mappled'], check=True, stdout=subprocess.DEVNULL)
         for p, local in pulled.items():
