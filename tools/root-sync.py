@@ -4,7 +4,8 @@
   root-sync.py manifest MANIFEST STAGED_ROOT    rewrite MANIFEST's f and a lines from mka's staged root ($OUT/root)
   root-sync.py verify MANIFEST [--record]       report what differs, is missing, or is a leftover of ours
   root-sync.py install MANIFEST STAGED_ROOT [--gestalt]
-                                                copy what differs, make the links, apply the launchd edits, then verify;
+                                                copy what differs, make the links, apply the launchd edits, remove the
+                                                gone paths, then verify;
                                                 --gestalt removes MobileGestalt's cache, rebuilt at the next boot (after
                                                 an ADT change: the baseband or camera nodes)
 
@@ -27,7 +28,8 @@ Comment lines:
                file (its name and a suffix) or DIR is ours
   # ours DIR   every entry of DIR is ours
   # keep PATH  never a leftover
-  # gone PATH  a file of ours no longer shipped: a leftover when it is there
+  # gone PATH  a file or folder of ours no longer shipped: a leftover when it is there, and install removes it (a
+               folder only when everything in it is marked gone too)
 Nothing under /private/var/mobile, and nothing of the modem's or nvram, is ever read, written or removed; verify only
 lists the poster store's file sizes, for header-only snapshots (SpringBoard's SIGBUS at the first Camera open).
 """
@@ -99,6 +101,8 @@ def read(manifest):
     for line in open(manifest):
         line = line.rstrip('\n')
         if line.startswith('# gone '):
+            if forbidden(line[7:]):
+                sys.exit('root-sync: %s is not ours to touch' % line[7:])
             GONE.append(line[7:])
         elif line.startswith('# scan '):
             scan.append(line[7:])
@@ -381,6 +385,19 @@ def staged_root_for_edits():
     return STAGED[0]
 
 
+def remove_gone(phone):
+    """The only deletes install makes: GONE's paths that are there, deepest first, each one logged."""
+    have, _ = phone.sums(GONE, [])
+    gone = set(GONE)
+    for p in sorted((p for p in GONE if have.get(p)), key=lambda p: -p.count('/')):
+        folder = have[p]['kind'] == 'd'
+        if folder and any(q.startswith(p + '/') and q not in gone for q in have):
+            print('KEPT %s/: holds files not marked gone' % p)
+            continue
+        out, _ = phone.run(MSTAT, 'rm', '-r', p) if folder else phone.run(MSTAT, 'rm', p)
+        print(('REMOVED %s' % p) if 'removed %s' % p in out.splitlines() else 'NOT REMOVED %s: %s' % (p, out.strip()))
+
+
 def install(manifest_path, staged, gestalt=False):
     entries, scan, ours, keep = read(manifest_path)
     phone = Phone()
@@ -424,6 +441,7 @@ def install(manifest_path, staged, gestalt=False):
                 phone.push(pulled[e['path']], e['path'] + '.new', 0o644)
                 phone.run(MSTAT, 'mv', e['path'] + '.new', e['path'])
     keystore(phone, write=True)
+    remove_gone(phone)
     if gestalt:
         phone.run(MSTAT, 'rm', GESTALT)
     phone.run(MSTAT, 'sync')
