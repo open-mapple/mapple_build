@@ -132,7 +132,6 @@ SOURCES = (
     ('/usr/libexec/telephonyd', 'mapple/telephony'),
     ('/usr/libexec/callprovider', 'mapple/telephony'),
     ('/usr/libexec/commcenter', 'mapple/telephony'),
-    ('/Applications/SMS.app/', 'mapple/telephony'),
     ('/System/Library/LaunchDaemons/org.openmapple.', 'mapple/telephony'),
     ('/', 'mapple/userland'),
 )

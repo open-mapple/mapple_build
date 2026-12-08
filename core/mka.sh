@@ -294,10 +294,11 @@ step_userland() {
 	for f in vln bootrec mstat mapple-usbd; do cp "$OBJ/userland/$f" "$R/private/var/root/mapple-dev/"; done
 }
 
-# CELLULAR=1: the modem's user space and the Phone and Messages apps in the root (mdinit, the radio plug-in, telephonyd,
-# callprovider, the commcenter stand-in, Phone.app, SMS.app, and their launchd jobs staged in LaunchDaemons for
-# root-tweaks.py to add), from hardware/mediatek/telephony and mapple/telephony (the manifest's cellular group), with
-# imcbd (the modem's IMS control channel) and the env device.conf gives telephonyd's and commcenter's jobs. Off by
+# CELLULAR=1: the modem's user space in the root (mdinit, the radio plug-in, telephonyd, callprovider, the commcenter
+# stand-in, and their launchd jobs staged in LaunchDaemons for root-tweaks.py to add), from hardware/mediatek/telephony
+# and mapple/telephony (the manifest's cellular group), with imcbd (the modem's IMS control channel) and the env
+# device.conf gives telephonyd's and commcenter's jobs. Apple's Phone and Messages apps are the apps; an older build's
+# Phone.app and SMS.app are removed. Off by
 # default: until the modem registers, the root has none of it. The modem itself starts only with the kernel's
 # mp_md_steps.
 step_cellular() {
@@ -313,20 +314,10 @@ step_cellular() {
 	DEVELOPER_DIR=$X15 bash "$H/build.sh" "$C" >/dev/null
 	DEVELOPER_DIR=$X15 bash "$T/build.sh" "$C" >/dev/null
 	DEVELOPER_DIR=$X15 bash "$T/callprovider/build.sh" "$C" >/dev/null
-	DEVELOPER_DIR=$X15 bash "$T/app/build.sh" "$C" >/dev/null
-	[ ! -d "$T/phone" ] || DEVELOPER_DIR=$X15 bash "$T/phone/build.sh" "$C" >/dev/null	# our Phone.app, until the line dropped it
-	mkdir -p "$R/usr/libexec" "$R/usr/lib/telephony" "$R/Applications" "$R/System/Library/LaunchDaemons"
+	mkdir -p "$R/usr/libexec" "$R/usr/lib/telephony" "$R/System/Library/LaunchDaemons"
 	DEVELOPER_DIR=$X15 bash "$T/commcenter/build.sh" "$C" >/dev/null
 	install -m 755 "$C/mdinit" "$C/imcbd" "$C/telephonyd" "$C/callprovider" "$C/commcenter" "$R/usr/libexec/"
 	install -m 644 "$C/libril-mediatek.dylib" "$R/usr/lib/telephony/"
-	# the apps as Mapple.app is copied: the tree, the executable 755, the rest 644
-	for a in Phone SMS; do
-		[ -d "$C/$a.app" ] || continue
-		cp -R "$C/$a.app" "$R/Applications/"
-		find "$R/Applications/$a.app" -type d -exec chmod 755 {} + && find "$R/Applications/$a.app" -type f -exec chmod 644 {} +
-		x=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$R/Applications/$a.app/Info.plist")
-		chmod 755 "$R/Applications/$a.app/$x"
-	done
 	install -m 644 "$H/mdinit/org.openmapple.mdinit.plist" "$H/imcb/org.openmapple.imcbd.plist" \
 		"$T/telephonyd/org.openmapple.telephonyd.plist" "$T/callprovider/org.openmapple.callprovider.plist" \
 		"$T/commcenter/org.openmapple.commcenter.plist" "$R/System/Library/LaunchDaemons/"
@@ -343,7 +334,7 @@ if job['EnvironmentVariables'].get('COMMCENTER_LEGACY') == '1':
 plistlib.dump(job, open(sys.argv[1], 'wb'))
 PY
 	done
-	say "cellular: mdinit, imcbd, libril, telephonyd, callprovider, commcenter, the apps there are and their jobs"
+	say "cellular: mdinit, imcbd, libril, telephonyd, callprovider, commcenter and their jobs"
 }
 
 # The Mapple app (mapple/manager) in /Applications, both variants; rootimage copies it as root, so its helper is
