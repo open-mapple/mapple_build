@@ -222,6 +222,8 @@ def launchd(root, bluetooth):
         # each time it went idle
         'com.apple.iconservices.iconservicesagent': {'JetsamPriority': 140, 'ActiveSoftMemoryLimit': 20,
                                                      'InactiveHardMemoryLimit': 20},
+        # the iPad's 12/10 MB: killed about once a minute going inactive at 10-20 MB
+        'com.apple.networkserviceproxy': {'ActiveSoftMemoryLimit': 24, 'InactiveHardMemoryLimit': 24},
     }
     # the cellular daemons, only in a root that has them: above the UI's bands, as mappled (a call outlives SpringBoard)
     entries.update({label: {'JetsamPriority': 180, 'ActiveSoftMemoryLimit': -1, 'InactiveHardMemoryLimit': -1}
