@@ -369,10 +369,10 @@ a	0755	0	0	b8dcfdf433ca288e3b7743cf2ab6eaf9aefb82eefec7f88e54a2d09a45bce4eb	/App
 a	0755	0	0	c35297bda9eb209edd1d2b04f5db3a7fbdcd995fb29e4e63f51c402ba0394039	/Applications/Camera.app/Camera	Apple, iPad IPSW
 a	0755	0	0	cbf2810bab703f5a19022c3f23a8f36165bafd2a50059c7a413770588a2d4082	/Applications/Camera.app/Extensions/LockScreenCamera.appex/LockScreenCamera	Apple, iPad IPSW
 e	0644	0	0	0000000000000000000000000000000000000000000000000000000000000000	/System/Library/FeatureFlags/Domain/LocalAuthentication.plist	root-tweaks.py passcode flags
-e	0644	0	0	763a958e576e52e9b7022e76e32f3cf9d2c79012c7c99dd9dcb5d17d56e05b37	/System/Library/LaunchDaemons/com.apple.jetsamproperties.D321.plist	root-tweaks.py launchd edits
-e	0644	0	0	763a958e576e52e9b7022e76e32f3cf9d2c79012c7c99dd9dcb5d17d56e05b37	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J171.plist	root-tweaks.py launchd edits
-e	0644	0	0	763a958e576e52e9b7022e76e32f3cf9d2c79012c7c99dd9dcb5d17d56e05b37	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J172.plist	root-tweaks.py launchd edits
-e	0644	0	0	cf27f8a154bf929b44818354f5ab31b0f7fb0a5d25ff34c52c20fd519e79f5d7	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
+e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.D321.plist	root-tweaks.py launchd edits
+e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J171.plist	root-tweaks.py launchd edits
+e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J172.plist	root-tweaks.py launchd edits
+e	0644	0	0	8546d1e4b54755f12774fa18e68fb63e995b1a4110c74200635ae540ef3b8c7b	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
 f	0644	0	0	0acf0da01998e2efb90e28bb1762f2616772bb7e51e1a2cb8739d20e8a53a2c2	/Applications/Mapple.app/jailbreak.plist	mapple_app spaced-1.0
 f	0644	0	0	0c19e602f66b820bb8b8139f05fbf44cb702a56d47be0eabde234983687ee0f0	/private/var/jb/usr/lib/TweakInject/staticgallery.plist	mapple/userland f30c338b2
 f	0644	0	0	128cd3d945a1fcf27836d595e8139ee131bea3361fa766a02f6d246dc608fa1c	/Applications/Mapple.app/Info.plist	mapple_app spaced-1.0
