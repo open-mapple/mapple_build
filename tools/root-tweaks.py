@@ -132,9 +132,11 @@ def launchd(root, bluetooth):
     # which it never does (no job waits on it); appprotectiond dies in its CoreData store at every start
     # griddatad (Clean Energy Charging's grid forecast) deadlocks on its own service; PowerUIAgent waits on it at start
     # and Settings > Battery waits on PowerUIAgent (isMCLSupported), with no timeout. Without the job both fail at once.
+    # gpsd: no GNSS driver yet, it crashes at each start and its reports regrow coresymbolicationd's ~1 GB cache;
+    # back with the GPS work in 1.1.
     labels = ('com.apple.CommCenter', 'com.apple.fairplayd.H2', 'com.apple.fairplayd.A2', 'com.apple.lskdd',
               'com.apple.wifip2pd', 'com.apple.security.cryptexd', 'com.apple.appprotectiond',
-              'com.apple.griddatad') + \
+              'com.apple.griddatad', 'com.apple.gpsd') + \
         (() if bluetooth else ('com.apple.bluetoothd',))
     removed = [k for k, j in jobs.items() if j.get('Label') in labels]
     for k in removed:
