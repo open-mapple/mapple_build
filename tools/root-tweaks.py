@@ -134,9 +134,10 @@ def launchd(root, bluetooth):
     # and Settings > Battery waits on PowerUIAgent (isMCLSupported), with no timeout. Without the job both fail at once.
     # gpsd: no GNSS driver yet, it crashes at each start and its reports regrow coresymbolicationd's ~1 GB cache;
     # back with the GPS work in 1.1.
+    # networkserviceproxy spins at about 1.5 cores and has nothing to serve here; back once we know what it waits for.
     labels = ('com.apple.CommCenter', 'com.apple.fairplayd.H2', 'com.apple.fairplayd.A2', 'com.apple.lskdd',
               'com.apple.wifip2pd', 'com.apple.security.cryptexd', 'com.apple.appprotectiond',
-              'com.apple.griddatad', 'com.apple.gpsd') + \
+              'com.apple.griddatad', 'com.apple.gpsd', 'com.apple.networkserviceproxy') + \
         (() if bluetooth else ('com.apple.bluetoothd',))
     removed = [k for k, j in jobs.items() if j.get('Label') in labels]
     for k in removed:
@@ -222,8 +223,6 @@ def launchd(root, bluetooth):
         # each time it went idle
         'com.apple.iconservices.iconservicesagent': {'JetsamPriority': 140, 'ActiveSoftMemoryLimit': 20,
                                                      'InactiveHardMemoryLimit': 20},
-        # the iPad's 12/10 MB: killed about once a minute going inactive at 10-20 MB
-        'com.apple.networkserviceproxy': {'ActiveSoftMemoryLimit': 24, 'InactiveHardMemoryLimit': 24},
     }
     # the cellular daemons, only in a root that has them: above the UI's bands, as mappled (a call outlives SpringBoard)
     entries.update({label: {'JetsamPriority': 180, 'ActiveSoftMemoryLimit': -1, 'InactiveHardMemoryLimit': -1}
