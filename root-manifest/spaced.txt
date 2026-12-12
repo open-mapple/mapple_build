@@ -380,8 +380,8 @@ f	0644	0	0	170d88500c8626d09801e65be5996c52cbaf969694ca5db06b697e5b18c60fe7	/App
 f	0644	0	0	237a0650e7bd87aef73caef52a0f9726bdadafeade90c86dc8c4d4bec4518b1e	/System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver/_CodeSignature/CodeResources	mapple/userland f30c338b2
 f	0644	0	0	240a566e7939bea13b2ccdd90e68def133ddda085e3d5d731e04ba09c906f48b	/Applications/Mapple.app/AppIcon29x29@2x.png	mapple_app spaced-1.0
 f	0644	0	0	294c1369d550fe9957cb3e156c7ea851ddca896a17f3c40568357f50fcefb402	/Applications/Mapple.app/flags.plist	mapple_app spaced-1.0
-f	0644	0	0	0b0973cd5bdba276693355c86fb3853dd9838f16903ece2a97a612445c37ab77	/System/Library/Extensions/MappleMTLDriver.bundle/_CodeSignature/CodeResources	mapple/gpu/mali cd2423b2d
-f	0644	0	0	68c5c1cd20c9bfd910e895ab28f3ddd28fab2d92f77ab93e3f587d61bca10ac4	/System/Library/Extensions/MappleMTLDriver.bundle/Info.plist	mapple/gpu/mali cd2423b2d
+f	0644	0	0	28ed724be8e9189a6253d75b6599858d054fd2ff2e10820da6ae7e6e5b46a459	/System/Library/Extensions/MappleMTLDriver.bundle/_CodeSignature/CodeResources	mapple/gpu/mali 089f241c9
+f	0644	0	0	5676d6ccefe91b75581c7754769992665069c1c728e731fd10846b22f0358e83	/System/Library/Extensions/MappleMTLDriver.bundle/Info.plist	mapple/gpu/mali 089f241c9
 f	0644	0	0	5225fb5267f264a498b6f43a57b90e4937ec009da9eb1effcf5aa57e2c110820	/System/Library/LaunchDaemons/org.openmapple.telephonyd.plist	mapple/telephony f562ef5f2
 f	0644	0	0	6d305e4d12f8ad38bad2686b0c8047a9d262cea1272aa0f874fdc6c56815ceab	/System/Library/LaunchDaemons/org.openmapple.commcenter.plist	mapple/telephony f562ef5f2
 f	0644	0	0	81904a78cdbd762859ae2c40f483972df1065ee5773f73a96666e491b98e1c55	/Applications/Mapple.app/jb-prep.sh	mapple_app spaced-1.0
@@ -415,7 +415,7 @@ f	0755	0	0	a95367f1bbcaaa10069164ffbf69ec7bf44a65a6c868e6d0ca1c5c90233d2add	/pri
 f	0755	0	0	ab4385d82f7e7fefbf3c89c0dcaac75721fa23f11785921528bc79a6661dc82b	/Applications/Mapple.app/Mapple	mapple_app spaced-1.0
 f	0755	0	0	af2049fc9227155c2c4cd09dc8240104372fd0890264c168881e79a8f9175e2b	/usr/libexec/callprovider	mapple/telephony f562ef5f2
 f	0755	0	0	563885285a47049f11c6b57094109c40f01c74fdef9e876c5f1f8447377ac57f	/usr/libexec/commcenter	mapple/telephony 7536d177c
-f	0755	0	0	55fa2532a86244fa63f73ebba7b83903d39b770ddec458fecb3b4ce5314e209b	/System/Library/Extensions/MappleMTLDriver.bundle/MappleMTLDriver	mapple/gpu/mali cd2423b2d
+f	0755	0	0	c29be80af07aaf900e3ecb230aadb523645ae2acce7f2510c71619f946be619b	/System/Library/Extensions/MappleMTLDriver.bundle/MappleMTLDriver	mapple/gpu/mali 089f241c9
 f	0755	0	0	c1071573117eef53c450ddc34826af11d412edae5c2aefe2763e6332035d506e	/private/var/jb/usr/lib/TweakInject/staticgallery.dylib	mapple/userland f30c338b2
 f	0755	0	0	c39bcd5922ae5579ab9a82d7a05be69e312e1c453b05ab3a0d1d59000e7bd1cd	/usr/lib/mapple/capture.dylib	mapple/userland a2d715c96
 f	0755	0	0	d8c6aa90f66df2728c862484c8504faed3b7d06d607704b6f363e8a30217f3c2	/usr/libexec/mapple-nanoregistry	mapple/userland f30c338b2
