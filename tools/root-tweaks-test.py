@@ -61,6 +61,8 @@ assert any(j['Label'] == 'org.openmapple.mapple-captured' for j in jobs.values()
 jobs = capture_jobs([rt.CAPTURE_DYLIB])
 assert jobs['/b.plist']['MachServices']['#Then'] == {n: True for n in rt.CAPTURE_SERVICES}, jobs['/b.plist']
 assert jobs['/a.plist']['MachServices'] == {} and len(jobs) == 2
+assert jobs['/b.plist']['EnvironmentVariables'] == {'MAPPLE_CAM_AE_ACK': '1', 'MAPPLE_CAM_PAR_16_9': '0'}
+assert 'EnvironmentVariables' not in capture_jobs([rt.CAPTURED, rt.CAPTURE_DYLIB])['/b.plist']
 
 
 def camera_layout(files):

@@ -157,6 +157,9 @@ def launchd(root, bluetooth):
             for name in CAPTURE_SERVICES:
                 services.pop(name, None)
                 services.get('#Then', {}).pop(name, None)
+        elif job.get('Label') == 'com.apple.cameracaptured':
+            # our camera library: exposure changes waited for in the frames, and the sensor's 4:3 kept square
+            job.setdefault('EnvironmentVariables', {}).update(MAPPLE_CAM_AE_ACK='1', MAPPLE_CAM_PAR_16_9='0')
     if standin:
         jobs['/System/Library/LaunchDaemons/org.openmapple.mapple-captured.plist'] = launchd_add.check({
             'Label': 'org.openmapple.mapple-captured',
