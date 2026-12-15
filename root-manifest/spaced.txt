@@ -372,7 +372,7 @@ e	0644	0	0	0000000000000000000000000000000000000000000000000000000000000000	/Sys
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.D321.plist	root-tweaks.py launchd edits
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J171.plist	root-tweaks.py launchd edits
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J172.plist	root-tweaks.py launchd edits
-e	0644	0	0	cebe686cd1f4239dbc3dae45065592b47c1c5968c6ed6c77a25c62806fe4f6ed	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
+e	0644	0	0	f78ae0ca2790e96ea517e5cd298ffa25c6d57a9eff13886982e8f4c2526e950a	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
 f	0644	0	0	0acf0da01998e2efb90e28bb1762f2616772bb7e51e1a2cb8739d20e8a53a2c2	/Applications/Mapple.app/jailbreak.plist	mapple_app spaced-1.0
 f	0644	0	0	0c19e602f66b820bb8b8139f05fbf44cb702a56d47be0eabde234983687ee0f0	/private/var/jb/usr/lib/TweakInject/staticgallery.plist	mapple/userland f30c338b2
 f	0644	0	0	e3ce874990d955a90fb6cbb0d7ae0a09d25899ab4795b1557265395fc7ece673	/Applications/Mapple.app/Info.plist	mapple_manager 484f156
@@ -419,6 +419,7 @@ f	0755	0	0	c29be80af07aaf900e3ecb230aadb523645ae2acce7f2510c71619f946be619b	/Sys
 f	0755	0	0	c1071573117eef53c450ddc34826af11d412edae5c2aefe2763e6332035d506e	/private/var/jb/usr/lib/TweakInject/staticgallery.dylib	mapple/userland f30c338b2
 f	0755	0	0	1f2843e3b8de435060c320875f267aa35382bd85eee178cb423e5b4f167d8e03	/usr/lib/mapple/capture.dylib	mapple/userland c91ed81
 f	0755	0	0	d8c6aa90f66df2728c862484c8504faed3b7d06d607704b6f363e8a30217f3c2	/usr/libexec/mapple-nanoregistry	mapple/userland f30c338b2
+f	0755	0	0	101c5da01d9f172d0e562878a9c3b1d547c61c1308e4bc3b96291ffc8e942cc9	/usr/libexec/logcap	mapple/userland 6786b0c71
 f	4755	0	0	aaaa55804ffe528e9fa4f98169a5507a35e26a10fb2dcae13872e4ca2bf23536	/Applications/Mapple.app/mapplehelper	mapple_manager 484f156
 k	0755	0	0	2cdccde86ddd9a0cbbed284add12d191725cfdfc45926a9ed098386f432be066	/usr/lib/mapple/fpdvolume.dylib	mapple/manager 90036db61
 l	0755	0	0	Kaleidoscope-Asset01-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset01-c~iphone.art	root-tweaks.py idiom_links

@@ -64,6 +64,10 @@ assert jobs['/a.plist']['MachServices'] == {} and len(jobs) == 2
 assert jobs['/b.plist']['EnvironmentVariables'] == {'MAPPLE_CAM_AE_ACK': '1', 'MAPPLE_CAM_PAR_16_9': '0'}
 assert 'EnvironmentVariables' not in capture_jobs([rt.CAPTURED, rt.CAPTURE_DYLIB])['/b.plist']
 
+jobs = capture_jobs([rt.LOGCAP])
+assert jobs['/System/Library/LaunchDaemons/org.openmapple.logcap.plist']['ProgramArguments'] == [rt.LOGCAP]
+assert jobs['/System/Library/LaunchDaemons/org.openmapple.logcap.plist']['RunAtLoad'] is True
+
 
 def camera_layout(files):
     with tempfile.TemporaryDirectory() as root:

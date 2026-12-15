@@ -102,6 +102,7 @@ CAPTURE_DYLIB = '/usr/lib/mapple/capture.dylib'
 NANOREGISTRY = '/usr/libexec/mapple-nanoregistry'
 NANOREGISTRY_SERVICES = ('com.apple.nano.nanoregistry.paireddeviceregistry', 'com.apple.nanoregistry.versionrequest',
                          'com.apple.nanoregistry.termsacknowledgementregistry')
+LOGCAP = '/usr/libexec/logcap'
 CELLULAR_JOBS = ('org.openmapple.mdinit', 'org.openmapple.imcbd', 'org.openmapple.telephonyd',
                  'org.openmapple.callprovider', 'org.openmapple.commcenter')
 VIEWFINDER = 'com.apple.coremedia.cameraviewfinder'    # NSXPC, not ours to answer: left with nobody
@@ -186,6 +187,19 @@ def launchd(root, bluetooth):
             'EnablePressuredExit': False,
             'StandardErrorPath': '/private/var/log/mapple-nanoregistry.log',      # as root: it may write there
         })
+    # logd never trims its store on this root: logcap does, once an hour
+    logcap = os.path.exists(os.path.join(root, LOGCAP.lstrip('/')))
+    if logcap:
+        jobs['/System/Library/LaunchDaemons/org.openmapple.logcap.plist'] = launchd_add.check({
+            'Label': 'org.openmapple.logcap',
+            'Program': LOGCAP,
+            'ProgramArguments': [LOGCAP],
+            'RunAtLoad': True,
+            'KeepAlive': True,
+            'UserName': 'root',
+            'StandardOutPath': '/private/var/log/logcap.log',
+            'StandardErrorPath': '/private/var/log/logcap.log',
+        })
     # Cellular (mka's CELLULAR=1): the jobs it staged in LaunchDaemons, each when its program is in the root too
     cellular = []
     for label in CELLULAR_JOBS:
@@ -204,7 +218,8 @@ def launchd(root, bluetooth):
     save(path, plist, st.st_uid, st.st_gid, st.st_mode & 0o7777)
     print(f'launchd.plist: {renamed} _PanicOnCrash renamed, {len(removed)} jobs removed, capture services to '
           f'{"mapple-captured" if standin else "cameracaptured" if ourcam else "nobody"}, paired-watch registry '
-          f'{"to mapple-nanoregistry" if registry else "left"}, cellular jobs: {", ".join(cellular) or "none"}')
+          f'{"to mapple-nanoregistry" if registry else "left"}, logcap {"started" if logcap else "absent"}, '
+          f'cellular jobs: {", ".join(cellular) or "none"}')
     # launchd's per-model jetsam table; without an entry a daemon gets a few MB
     # launchd reads its jetsam table by hw.targettype (D321, the iPhone XS presentation); an iPadOS root ships only its
     # iPads' (J171, J172), so no daemon got a jetsam priority or limit

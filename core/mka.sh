@@ -266,11 +266,12 @@ step_bootimage() {
 step_userland() {
 	local R=$OUT/root
 	rm -rf "$R/usr/libexec/mappled" "$R/usr/libexec/mapple-captured" "$R/usr/libexec/mapple-nanoregistry" \
-		"$R/private/var/root/mapple-dev"
+		"$R/usr/libexec/logcap" "$R/private/var/root/mapple-dev"
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/tools/mappled/build.sh" "$OBJ/userland/mappled" >/dev/null
 	mkdir -p "$R/usr/libexec"
 	[ "${CAPD:-1}" = 1 ] || install -m 755 "$OBJ/userland/mapple-captured" "$R/usr/libexec/"	# the torch and camera, both variants
 	install -m 755 "$OBJ/userland/mapple-nanoregistry" "$R/usr/libexec/"	# the empty paired-watch registry, both
+	install -m 755 "$OBJ/userland/logcap" "$R/usr/libexec/"	# the log store kept small, both
 	# OpenH264 (pinned in common.conf) for the camera's H.264 encoder, built once
 	if [ ! -f "$OBJ/openh264/lib/libopenh264.a" ] || [ "$(cat "$OBJ/openh264/xcode" 2>/dev/null)" != "$X15" ]; then
 		rm -rf "$OBJ/openh264"; mkdir -p "$OBJ/openh264"
