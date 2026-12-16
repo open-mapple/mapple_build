@@ -5,11 +5,13 @@
 # the loader into boot, last (the chained image's size and SHA-256 recorded after it). Nothing is written until every
 # check passes; each write is read back.
 # A split zip (member split_size, GiB) has two passes: without xnusys it carves it off userdata's end and stops for
-# fastboot flash xnusys root.img; with it, the root is on xnusys and split-chain saves and chains boot. Run again
+# fastboot flash xnusys root.img; with it, the root is on xnusys and split-chain saves and chains boot. On an installed
+# phone it runs before the flash too: it says whether this root fits, while the old one is still whole. Run again
 # after iOS has run (an Android update replaced boot), the root's headers suffice and its settings and log stay.
 # An uninstall zip (member uninstall) gives xnusys back to userdata and the saved boot back to boot (split-uninstall).
 # Dry runs on a Mac: MAPPLE_DEVICE=spaced, MAPPLE_BLOCK=dir (files boot, userdata, xnusys), MAPPLE_DISK=file,
-# MAPPLE_FW=dir (vendor/, odm/), MAPPLE_TP=file (for /proc/devinfo/tp), MAPPLE_NVDATA=dir (nvdata's files).
+# MAPPLE_FW=dir (vendor/, odm/), MAPPLE_TP=file (for /proc/devinfo/tp), MAPPLE_NVDATA=dir (nvdata's files), MAPPLE_BATT=percent,
+# MAPPLE_SYS=dir (for /sys/class/block: each partition's start and size).
 OUTFD=$2 ZIP=$3 D=/tmp/mapple DISK=
 B=${MAPPLE_BLOCK:-/dev/block/by-name}/boot U=${MAPPLE_BLOCK:-/dev/block/by-name}/userdata
 CONNSYS="soc2_2_ram_mcu_2_1_hdr.bin soc2_2_ram_wifi_2_1_hdr.bin soc2_2_ram_bt_2_1_hdr.bin
@@ -39,6 +41,22 @@ unmount_data() {
 		[ "$b" != "$p" ] && [ ! -e "/sys/block/$b/slaves/$p" ] || fail "userdata is still mounted ($d): nothing done"
 	done
 }
+# a partition's start or size, or the unit's size, in sysfs's 512-byte sectors
+sys() { cat "${MAPPLE_SYS:-/sys/class/block}/$(basename "$(readlink -f "$1")")/$2" 2>/dev/null; }
+# boot, userdata and xnusys where a realme 8i has them: userdata, or xnusys carved off it, ends where flashinfo starts,
+# 4104 blocks before the unit's end (64 GB, or a larger unit laid out the same way)
+check_table() {
+	n=$(sys "$DISK" size) u=$(sys "$U" start) e=$(sys "$U" size)
+	[ "$(sys "$B" start) $(sys "$B" size) $u" = "2119680 65536 23052288" ] && [ "${n:-0}" -ge 124960768 ] && [ -n "$e" ] ||
+		fail "this is not the realme 8i's partition table: nothing done"
+	e=$((u + e))
+	if [ -e "$R" ]; then
+		x=$(sys "$R" size)
+		[ "$(sys "$R" start)" = "$e" ] && [ -n "$x" ] || fail "xnusys does not follow userdata: nothing done"
+		e=$((e + x))
+	fi
+	[ "$e" = $((n - 32832)) ] || fail "userdata does not end where the realme 8i's does: nothing done"
+}
 run() {
 	"$D/mapple-install" "$@" > "$D/log" 2>&1; s=$?
 	while read -r l; do ui "$l"; done < "$D/log"
@@ -66,17 +84,42 @@ if [ -f "$D/uninstall" ]; then
 	exit 0
 fi
 
+batt=${MAPPLE_BATT:-$(cat /sys/class/power_supply/battery/capacity 2>/dev/null)}
+[ "${batt:-0}" -ge 60 ] || fail "battery at ${batt:-an unknown level}: charge it to 60% first; nothing done"
+
+if [ -n "$MAPPLE_FW" ]; then
+	V=$MAPPLE_FW/vendor O=$MAPPLE_FW/odm
+else
+	# through TWRP's fstab, which knows they are EROFS (a mount of the device by itself tries f2fs and exfat);
+	# what TWRP has mounted already stays mounted
+	V=/vendor O=/odm mounted=
+	for m in /vendor /odm; do
+		grep -q " $m " /proc/mounts && continue
+		mount "$m" || fail "cannot mount $m"
+		mounted="$mounted $m"
+	done
+fi
+# the recovery says spaced on any realme 8i; the installed Android says it only when it is a custom ROM
+v=$(sed -n 's/^ro\.product\.vendor\.device=//p' "$V/build.prop" 2>/dev/null)
+[ "$v" = spaced ] || fail "this needs a custom ROM for the realme 8i (spaced); the Android here is for ${v:-an unknown device}: nothing done"
+
 R=$U
 if [ -f "$D/split_size" ]; then
 	R=${MAPPLE_BLOCK:-/dev/block/by-name}/xnusys
 	DISK=${MAPPLE_DISK:-$(readlink -f "$U" | sed 's/[0-9]*$//')}
+	check_table
 	if [ ! -e "$R" ]; then
 		ui "Making xnusys ($(cat "$D/split_size") GiB) off userdata's end: Android's data is erased"
 		unmount_data
 		run split-carve "$DISK" --size "$(cat "$D/split_size")" || fail "xnusys was not made; the partition table is as it was"
 		ui "Next: adb reboot bootloader; fastboot flash xnusys root.img; fastboot reboot recovery; then this zip again"
+		[ -n "$MAPPLE_FW" ] || [ -z "$mounted" ] || umount $mounted
 		exit 0
 	fi
+	# said here, before the flash: after it the installed root is gone whether the new one fits or not
+	b=$(sed -n 's/^blocks //p' "$D/root.ranges")
+	[ $((x / 8)) -ge $((b + 32768)) ] ||
+		fail "xnusys is $((x / 2097152)) GiB, too small for this root: do NOT flash root.img. Make the files again with mapple-assemble -xnusys $((x / 2097152)); nothing done"
 fi
 
 [ -n "$DISK" ] || unmount_data
@@ -98,18 +141,6 @@ else
 fi
 
 ui "Reading the firmware from vendor and odm"
-if [ -n "$MAPPLE_FW" ]; then
-	V=$MAPPLE_FW/vendor O=$MAPPLE_FW/odm
-else
-	# through TWRP's fstab, which knows they are EROFS (a mount of the device by itself tries f2fs and exfat);
-	# what TWRP has mounted already stays mounted
-	V=/vendor O=/odm mounted=
-	for m in /vendor /odm; do
-		grep -q " $m " /proc/mounts && continue
-		mount "$m" || fail "cannot mount $m"
-		mounted="$mounted $m"
-	done
-fi
 for f in $CONNSYS; do cp "$V/firmware/$f" "$D/fw/connsys/" || fail "no $f in vendor"; done
 # the panel's own file, as /proc/devinfo/tp names it ("fw_path: tp/21684/FW_NF_ILI7807S_BOE.bin"); without it, the
 # only one there is. mtkloader reads touch/ilifw.bin from the tail at boot.
