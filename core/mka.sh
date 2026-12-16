@@ -281,11 +281,29 @@ step_userland() {
 			SDKROOT="$(DEVELOPER_DIR=$X15 xcrun --sdk iphoneos --show-sdk-path)" libopenh264.a >/dev/null)
 		echo "$X15" > "$OBJ/openh264/xcode"
 	fi
-	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/camera/build.sh" "$OBJ/camera" "$OBJ/openh264/lib" >/dev/null
+	# Kvazaar (common.conf's commit) for videoencoder.dylib's HEVC tiles, built once
+	local kv=$OBJ/kvazaar kd=$TOP/out/dl/kvazaar kc
+	kc=$(conf kvazaar_commit "$COMMON_CONF")
+	if [ ! -f "$kv/build/libkvazaar.a" ] || [ "$(cat "$kv/built" 2>/dev/null)" != "$kc $X15" ]; then
+		[ -d "$kd" ] || git init -q --bare "$kd"
+		git -C "$kd" cat-file -e "$kc^{commit}" 2>/dev/null ||
+			git -C "$kd" fetch -q --depth 1 "$(conf kvazaar_url "$COMMON_CONF")" "$kc"
+		rm -rf "$kv"; mkdir -p "$kv/src"
+		git -C "$kd" archive "$kc" | tar -x -C "$kv/src"
+		DEVELOPER_DIR=$X15 cmake -S "$kv/src" -B "$kv/build" -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_SYSTEM_PROCESSOR=arm64 \
+			-DCMAKE_OSX_SYSROOT=iphoneos -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+			-DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DBUILD_TESTS=OFF -DBUILD_KVAZAAR_BINARY=OFF > "$kv/build.log" 2>&1 &&
+			DEVELOPER_DIR=$X15 cmake --build "$kv/build" -j8 >> "$kv/build.log" 2>&1 ||
+			{ echo "mka: Kvazaar did not build: $kv/build.log" >&2; exit 1; }
+		echo "$kc $X15" > "$kv/built"
+	fi
+	DEVELOPER_DIR=$X15 KVZ_SRC=$kv/src KVZ_LIB=$kv/build/libkvazaar.a \
+		bash "$TOP/mapple/userland/camera/build.sh" "$OBJ/camera" "$OBJ/openh264/lib" >/dev/null
 	mkdir -p "$R/usr/lib/mapple"
 	install -m 755 "$OBJ/camera/capture.dylib" "$R/usr/lib/mapple/"	# the camera in cameracaptured, with mp_capd=1
 	install -m 755 "$OBJ/camera/videoencoder.dylib" "$R/usr/lib/mapple/"	# the H.264 encoder in videocodecd, with mp_vcd=1
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/bluetool/build.sh" "$R/usr/lib/mapple" >/dev/null	# BlueTool's, mp_bluetool=1
+	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/tools/power-smc/build.sh" "$R/usr/lib/mapple" >/dev/null	# PowerLog's, mp_plsmc=1
 	# PosterBoard's gallery cells as still images, through the tweak loader (mp_inject=1)
 	rm -rf "$R/private/var/jb/usr/lib/TweakInject"
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/staticgallery/build.sh" "$R/private/var/jb/usr/lib/TweakInject" >/dev/null
