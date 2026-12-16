@@ -13,6 +13,7 @@
 # ours /private/var/jb/usr/lib/TweakInject
 # ours /private/var/root/mapple-dev
 # ours /private/var/root
+# keep /System/Library/xpc/launchd.plist.sig
 # keep /private/var/root/Library
 # keep /private/var/root/mapple-dev/recCam51.txt
 # keep /private/var/root/mapple-dev/recd1.txt
