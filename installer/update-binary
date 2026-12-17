@@ -10,7 +10,8 @@
 # after iOS has run (an Android update replaced boot), the root's headers suffice and its settings and log stay.
 # An uninstall zip (member uninstall) gives xnusys back to userdata and the saved boot back to boot (split-uninstall).
 # Dry runs on a Mac: MAPPLE_DEVICE=spaced, MAPPLE_BLOCK=dir (files boot, userdata, xnusys), MAPPLE_DISK=file,
-# MAPPLE_FW=dir (vendor/, odm/), MAPPLE_TP=file (for /proc/devinfo/tp), MAPPLE_NVDATA=dir (nvdata's files), MAPPLE_BATT=percent,
+# MAPPLE_FW=dir (vendor/, odm/), MAPPLE_TP=file (for /proc/devinfo/tp), MAPPLE_NVDATA=dir (nvdata's files), MAPPLE_NVCFG,
+# MAPPLE_PROTECT1 and MAPPLE_PROTECT2 (the same), MAPPLE_BATT=percent,
 # MAPPLE_SYS=dir (for /sys/class/block: each partition's start and size).
 OUTFD=$2 ZIP=$3 D=/tmp/mapple DISK=
 B=${MAPPLE_BLOCK:-/dev/block/by-name}/boot U=${MAPPLE_BLOCK:-/dev/block/by-name}/userdata
@@ -71,6 +72,7 @@ case $ZIP in /data/*|/sdcard/*|/storage/emulated/*) fail "the zip is on userdata
 [ -b "$U" ] || [ -n "$MAPPLE_BLOCK" ] || fail "no $U"
 
 rm -rf "$D"; mkdir -p "$D/fw/connsys" "$D/fw/touch" || fail "no $D"
+trap 'rm -rf "$D/fw" "$D/fw.tar" "$D/list"' 0	# the phone's own files do not stay behind
 unzip -o -q "$ZIP" -x 'META-INF/*' -d "$D" || fail "cannot unpack the zip"
 (cd "$D" && sha256sum -c SHA256SUMS >/dev/null) || fail "the zip's files do not match SHA256SUMS"
 chmod 755 "$D/mapple-install"
@@ -172,7 +174,35 @@ else
 	ui "No Wi-Fi NVRAM in nvdata: Wi-Fi will need it"
 fi
 [ -n "$MAPPLE_NVDATA" ] || ! grep -q " $N " /proc/mounts || umount "$N"
-(cd "$D/fw" && tar -cf "$D/fw.tar" connsys touch) || fail "cannot pack the firmware"
+# The modem's own files, which iOS gives it: nvdata, nvcfg, protect1 and protect2, each mounted read only, its plain files
+# into fw/modem. All four or none, no name or value of them printed. modem/COMPLETE is last in the archive: how many
+# files and bytes are before it. The archive's readers take names of at most 100 characters; the region holds 15 MiB.
+M=$D/fw/modem
+nvpart() {	# PARTITION NAME DIR (a dry run's stand-in for the partition)
+	s=$3 bad=
+	if [ -z "$s" ]; then
+		s=$D/$2.ro
+		mkdir -p "$s" && mount -t ext4 -o ro,noload "/dev/block/by-name/$1" "$s" || return 1
+	fi
+	mkdir -p "$M/$2" && (cd "$s" && find . -name lost+found -prune -o -type f -print) > "$D/list" || bad=1
+	while [ -z "$bad" ] && IFS= read -r f; do
+		mkdir -p "$M/$2/${f%/*}" && cp "$s/$f" "$M/$2/$f" || bad=1
+	done < "$D/list"
+	[ -n "$3" ] || umount "$s"
+	[ -z "$bad" ]
+}
+if nvpart nvdata nvdata "$MAPPLE_NVDATA" && nvpart nvcfg nvcfg "$MAPPLE_NVCFG" &&
+	nvpart protect1 protect_f "$MAPPLE_PROTECT1" && nvpart protect2 protect_s "$MAPPLE_PROTECT2" &&
+	[ -n "$(find "$M/nvdata" -type f)" ] && ! (cd "$D/fw" && find modem) | grep -q '.\{100\}' &&
+	n=$(find "$M" -type f | wc -l) && b=$(find "$M" -type f -exec cat {} + | wc -c) &&
+	echo "$((n)) $((b))" > "$M/COMPLETE" &&
+	(cd "$D/fw" && tar -cf "$D/fw.tar" connsys touch modem/nvdata modem/nvcfg modem/protect_f modem/protect_s modem/COMPLETE) &&
+	[ "$(wc -c < "$D/fw.tar")" -le 15728640 ]
+then :
+else
+	ui "The modem's files could not be taken from Android: no mobile network in iOS, unless it has them already"
+	(cd "$D/fw" && tar -cf "$D/fw.tar" connsys touch) || fail "cannot pack the firmware"
+fi 2>/dev/null
 
 if [ -n "$DISK" ]; then
 	ui "Writing"
