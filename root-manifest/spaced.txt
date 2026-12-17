@@ -399,7 +399,7 @@ f	0644	0	0	d5972c36e8f25de9c709534fed49013587715e46be089fe0ef1ddd58c63531ab	/App
 f	0644	0	0	d5972c36e8f25de9c709534fed49013587715e46be089fe0ef1ddd58c63531ab	/Applications/Mapple.app/AppIcon60x60@2x.png	mapple_app spaced-1.0
 f	0644	0	0	d75c0571c3dab287bf52bd03a179d96fa9aeae758438ac91a3d4dbb8c3eddf51	/System/Library/LaunchDaemons/org.openmapple.mdinit.plist	hardware/mediatek/telephony 847192343
 f	0644	0	0	ea0bc62ebd06355c7a91e3c71ece203ffce02f4ed9c5ec5c37ea7b3e3f5dc916	/Applications/Mapple.app/org.coolstar.sileo_2.5.1+mapple1_iphoneos-arm64.deb	mapple_app spaced-1.0
-f	0644	0	0	96f1d5f49d1850660725cf162966eeddb22df69ba1531e01d19963eab0565804	/usr/lib/telephony/libril-mediatek.dylib	hardware/mediatek/telephony f365664c2
+f	0644	0	0	4bc5f4620e2ccfb74e7c328ffdaedad5368627184114e98df6a1e8897e5a10d0	/usr/lib/telephony/libril-mediatek.dylib	hardware/mediatek/telephony 3bddc88f0
 f	0644	0	0	2a6228a281f4b1caa76104d5092f452b92f57760802ff1b57fd6402b544ff935	/usr/lib/telephony/carriers.txt	hardware/mediatek/telephony f365664c2
 f	0644	0	0	cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30	/usr/lib/telephony/carriers-LICENSE.txt	hardware/mediatek/telephony f365664c2
 f	0755	0	0	0080c67e154d8c8f50aaf050ecb8c56ea57c3c53a3d5ff78917978774800bba3	/System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver/MappleAudio	mapple/userland 6786b0c71
