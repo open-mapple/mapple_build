@@ -336,7 +336,8 @@ step_cellular() {
 	mkdir -p "$R/usr/libexec" "$R/usr/lib/telephony" "$R/System/Library/LaunchDaemons"
 	DEVELOPER_DIR=$X15 bash "$T/commcenter/build.sh" "$C" >/dev/null
 	install -m 755 "$C/mdinit" "$C/imcbd" "$C/telephonyd" "$C/callprovider" "$C/commcenter" "$R/usr/libexec/"
-	install -m 644 "$C/libril-mediatek.dylib" "$R/usr/lib/telephony/"
+	install -m 644 "$C/libril-mediatek.dylib" "$H/carriers/carriers.txt" "$R/usr/lib/telephony/"
+	install -m 644 "$H/carriers/LICENSE.txt" "$R/usr/lib/telephony/carriers-LICENSE.txt"
 	install -m 644 "$H/mdinit/org.openmapple.mdinit.plist" "$H/imcb/org.openmapple.imcbd.plist" \
 		"$T/telephonyd/org.openmapple.telephonyd.plist" "$T/callprovider/org.openmapple.callprovider.plist" \
 		"$T/commcenter/org.openmapple.commcenter.plist" "$R/System/Library/LaunchDaemons/"
@@ -353,7 +354,7 @@ if job['EnvironmentVariables'].get('COMMCENTER_LEGACY') == '1':
 plistlib.dump(job, open(sys.argv[1], 'wb'))
 PY
 	done
-	say "cellular: mdinit, imcbd, libril, telephonyd, callprovider, commcenter and their jobs"
+	say "cellular: mdinit, imcbd, libril and its carrier list, telephonyd, callprovider, commcenter and their jobs"
 }
 
 # The Mapple app (mapple/manager) in /Applications, both variants; rootimage copies it as root, so its helper is
