@@ -391,7 +391,7 @@ f	0644	0	0	894ba05e48ccde5be72efa504370b60560f9bb4d28e3d74eb0ecf045664e061d	/App
 f	0644	0	0	904b92137f69b950af917074433a7afcda93bde27cb7acce3d0b6738eb61e17a	/Applications/Mapple.app/AppIcon20x20@2x.png	mapple_app spaced-1.0
 f	0644	0	0	9885d129fe9acc4b4c3ad68652f02a22195e852571bb7af7284e4b5f25869b5e	/System/Library/Extensions/MappleMTLDriver.bundle/vmg.env	mapple/gpu/mali 6ba43a318
 f	0644	0	0	9ebe98b6bff6a2cea97c58425a20fbbc425c52707b2df6d434e6ee3a2f79734a	/Applications/Mapple.app/AppIcon29x29@3x.png	mapple_app spaced-1.0
-f	0644	0	0	1b5e88b1d84f92f69d07f732f751215a59c2974a2cf6199ab9057d34ab99c2b0	/Applications/Mapple.app/_CodeSignature/CodeResources	mapple/manager c55e43261
+f	0644	0	0	ba166457ddd6e2fd248c68682f88ed239c08ade23103b77c59456109ae78233f	/Applications/Mapple.app/_CodeSignature/CodeResources	mapple/manager 1f68d77ae
 f	0644	0	0	ccf54b9e6cd83c471a763de4805080a99de3b215c884a012344e33b0ca45bd49	/Applications/Mapple.app/AppIcon40x40@2x.png	mapple_app spaced-1.0
 f	0644	0	0	cd5cb85209df707101f2ecce1c3f1357e49733dd8a69be741e56f3a6f8a9ea58	/System/Library/LaunchDaemons/org.openmapple.callprovider.plist	mapple/telephony f562ef5f2
 f	0644	0	0	cf50452238ff19f31745b6ef93b961ac6c6607d458d246eaed495cdcc7202488	/System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver/Info.plist	mapple/userland f30c338b2
@@ -415,7 +415,7 @@ f	0755	0	0	7e3351eb8a7e7ca8a8d53ed3d34de78ffd4b7f2d4ae13edb9d6a06ddd071c9aa	/usr
 f	0755	0	0	9e59c7ea098bd401fa18c9cefb6ee5bdb4b7b6599ddb4921c7f61ed663c038cd	/usr/libexec/mdinit	hardware/mediatek/telephony f365664c2
 f	0755	0	0	5dc1265ecd91723383a890dd39b4c535d167a357df01bbf6ee8bd78eeec8c53d	/usr/lib/mapple/bluetool.dylib	mapple/userland 6786b0c71
 f	0755	0	0	a95367f1bbcaaa10069164ffbf69ec7bf44a65a6c868e6d0ca1c5c90233d2add	/private/var/root/mapple-dev/bootrec	mapple/userland f30c338b2
-f	0755	0	0	4ed0bfbefbdcd117354ab144ed5ecefa7cff5aefe9e7fed07440e011a06689d0	/Applications/Mapple.app/Mapple	mapple/manager c55e43261
+f	0755	0	0	a65d979e1b41050a25ff86c4f4e90856ef8514cd3f94e6d3c6b3e57b733073e4	/Applications/Mapple.app/Mapple	mapple/manager 1f68d77ae
 f	0755	0	0	1ebc0e8bf20505ca4a092e0216ae154d1c660aab6163785176810dd1285e9704	/usr/libexec/callprovider	mapple/telephony d83750158
 f	0755	0	0	aead06b3ef1f36095cf5345c8714700ed7e574a2bf868d152a24610fc80a18b5	/usr/libexec/commcenter	mapple/telephony 37b572e68
 f	0755	0	0	32130e39c955c40d95b775112f7656ce28263a237dca3c4e22302ecbe62e6c7b	/System/Library/Extensions/MappleMTLDriver.bundle/MappleMTLDriver	mapple/gpu/mali 107d418a6
@@ -423,7 +423,7 @@ f	0755	0	0	f4d839fe157a773e4eb18c7e555f848a8250c7ebabf700f190b93f5ba29a8694	/pri
 f	0755	0	0	0ee5d74e10ca603c29b7579da7a708693a5a440f15c5546eca435d071a3d9443	/usr/lib/mapple/capture.dylib	mapple/userland 6786b0c71
 f	0755	0	0	8d6985874da505342e974455b49e077fd1f746c4d5c1f0b20f3c52f823d9f3c7	/usr/libexec/mapple-nanoregistry	mapple/userland 6786b0c71
 f	0755	0	0	d5dd42f84efe21d60386173c338ba0e7137d472af08085f10090153ad12bb1d9	/usr/libexec/logcap	mapple/userland 6786b0c71
-f	4755	0	0	70b6a3d3fb38b4ad22dd2d7a6fd15c83aca7388b5a472ebec2853b70154b3053	/Applications/Mapple.app/mapplehelper	mapple/manager c55e43261
+f	4755	0	0	159d64559685c46dc485e5a103c99d5be4919c09ab5b554a0545a88f9a5e490b	/Applications/Mapple.app/mapplehelper	mapple/manager 1f68d77ae
 f	0755	0	0	f89d96b3237de83f8c0b2dfdcab36d234499debbfc8f2293383f694aef6745e4	/usr/lib/mapple/fpdvolume.dylib	mapple/manager 484f1568a
 l	0755	0	0	Kaleidoscope-Asset01-c~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset01-c~iphone.art	root-tweaks.py idiom_links
 l	0755	0	0	Kaleidoscope-Asset01-l~ipad.art	/System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex/Kaleidoscope-Asset01-l~iphone.art	root-tweaks.py idiom_links
