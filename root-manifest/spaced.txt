@@ -10,7 +10,6 @@
 # scan /System/Library/PrivateFrameworks/WatchFacesWallpaperSupport.framework/PlugIns/KaleidoscopePoster.appex
 # ours /System/Library/Extensions/MappleMTLDriver.bundle
 # ours /System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver
-# ours /private/var/jb/usr/lib/TweakInject
 # ours /private/var/root/mapple-dev
 # ours /private/var/root
 # keep /System/Library/xpc/launchd.plist.sig
@@ -22,6 +21,12 @@
 # keep /private/var/root/cam-camsv.txt
 # gone /usr/libexec/mapple-captured
 # gone /private/var/preferences/FeatureFlags/Domain/CoreMedia.plist
+# gone /private/var/jb/usr/lib/TweakInject/staticgallery.dylib
+# gone /private/var/jb/usr/lib/TweakInject/staticgallery.plist
+# gone /private/var/jb/usr/lib/TweakInject
+# gone /private/var/jb/usr/lib
+# gone /private/var/jb/usr
+# gone /private/var/jb
 # gone /Applications/Phone.app
 # gone /Applications/Phone.app/AppIcon20x20@2x.png
 # gone /Applications/Phone.app/AppIcon20x20@2x~ipad.png
@@ -375,7 +380,6 @@ e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/Sys
 e	0644	0	0	152daf9f5180ebb30d54314465e1871067a983a32d92f1eb829aab5161acb52c	/System/Library/LaunchDaemons/com.apple.jetsamproperties.J172.plist	root-tweaks.py launchd edits
 e	0644	0	0	f78ae0ca2790e96ea517e5cd298ffa25c6d57a9eff13886982e8f4c2526e950a	/System/Library/xpc/launchd.plist	root-tweaks.py launchd edits
 f	0644	0	0	0acf0da01998e2efb90e28bb1762f2616772bb7e51e1a2cb8739d20e8a53a2c2	/Applications/Mapple.app/jailbreak.plist	mapple_app spaced-1.0
-f	0644	0	0	0c19e602f66b820bb8b8139f05fbf44cb702a56d47be0eabde234983687ee0f0	/private/var/jb/usr/lib/TweakInject/staticgallery.plist	mapple/userland f30c338b2
 f	0644	0	0	e3ce874990d955a90fb6cbb0d7ae0a09d25899ab4795b1557265395fc7ece673	/Applications/Mapple.app/Info.plist	mapple_manager 484f156
 f	0644	0	0	170d88500c8626d09801e65be5996c52cbaf969694ca5db06b697e5b18c60fe7	/Applications/Mapple.app/AppIcon20x20@3x.png	mapple_app spaced-1.0
 f	0644	0	0	237a0650e7bd87aef73caef52a0f9726bdadafeade90c86dc8c4d4bec4518b1e	/System/Library/Audio/Plug-Ins/HAL/MappleAudio.driver/_CodeSignature/CodeResources	mapple/userland f30c338b2
@@ -419,7 +423,7 @@ f	0755	0	0	a65d979e1b41050a25ff86c4f4e90856ef8514cd3f94e6d3c6b3e57b733073e4	/App
 f	0755	0	0	1ebc0e8bf20505ca4a092e0216ae154d1c660aab6163785176810dd1285e9704	/usr/libexec/callprovider	mapple/telephony d83750158
 f	0755	0	0	aead06b3ef1f36095cf5345c8714700ed7e574a2bf868d152a24610fc80a18b5	/usr/libexec/commcenter	mapple/telephony 37b572e68
 f	0755	0	0	32130e39c955c40d95b775112f7656ce28263a237dca3c4e22302ecbe62e6c7b	/System/Library/Extensions/MappleMTLDriver.bundle/MappleMTLDriver	mapple/gpu/mali 107d418a6
-f	0755	0	0	f4d839fe157a773e4eb18c7e555f848a8250c7ebabf700f190b93f5ba29a8694	/private/var/jb/usr/lib/TweakInject/staticgallery.dylib	mapple/userland 6786b0c71
+f	0755	0	0	fac5a99d8e46f92a324de31a163a3c77ef124194dffdc7f67ac13784a75bef59	/usr/lib/mapple/staticgallery.dylib	mapple/userland 7e0b77f2e
 f	0755	0	0	0ee5d74e10ca603c29b7579da7a708693a5a440f15c5546eca435d071a3d9443	/usr/lib/mapple/capture.dylib	mapple/userland 6786b0c71
 f	0755	0	0	8d6985874da505342e974455b49e077fd1f746c4d5c1f0b20f3c52f823d9f3c7	/usr/libexec/mapple-nanoregistry	mapple/userland 6786b0c71
 f	0755	0	0	d5dd42f84efe21d60386173c338ba0e7137d472af08085f10090153ad12bb1d9	/usr/libexec/logcap	mapple/userland 6786b0c71

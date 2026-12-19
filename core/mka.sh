@@ -304,9 +304,8 @@ step_userland() {
 	install -m 755 "$OBJ/camera/videoencoder.dylib" "$R/usr/lib/mapple/"	# the H.264 encoder in videocodecd, with mp_vcd=1
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/bluetool/build.sh" "$R/usr/lib/mapple" >/dev/null	# BlueTool's, mp_bluetool=1
 	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/tools/power-smc/build.sh" "$R/usr/lib/mapple" >/dev/null	# PowerLog's, mp_plsmc=1
-	# PosterBoard's gallery cells as still images, through the tweak loader (mp_inject=1)
-	rm -rf "$R/private/var/jb/usr/lib/TweakInject"
-	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/staticgallery/build.sh" "$R/private/var/jb/usr/lib/TweakInject" >/dev/null
+	rm -rf "$R/private/var/jb"
+	DEVELOPER_DIR=$X15 bash "$TOP/mapple/userland/staticgallery/build.sh" "$R/usr/lib/mapple" >/dev/null	# PosterBoard's, mp_gallery
 	[ "$TARGET_BUILD_VARIANT" = userdebug ] || return 0
 	mkdir -p "$R/private/var/root/mapple-dev"
 	cp "$OBJ/userland/mappled" "$R/usr/libexec/"
